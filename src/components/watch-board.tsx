@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
+import { CRYPTO } from '@/lib/crypto';
 import { FUTURES } from '@/lib/futures';
 import { changeOf, formatAgo, formatCompact, formatNumber, formatPct, formatPrice, formatSignedMoney, sessionLabel, tone } from '@/lib/format';
 import type { AlertKind, WatchRow } from '@/lib/types';
@@ -543,7 +544,7 @@ function AddDialog({ onClose, onAdded }: { onClose: () => void; onAdded: () => v
           aria-label="Search symbols"
         />
         <div className="range" style={{ marginTop: '0.7rem' }}>
-          {FUTURES.map((item) => (
+          {[...FUTURES, ...CRYPTO].map((item) => (
             <button
               key={item.symbol}
               className="btn"

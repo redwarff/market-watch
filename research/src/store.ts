@@ -1,5 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
+import type { CellWindow, DrawdownStudy, Hit } from './barrier.ts';
 import type { Snapshot } from './dataset.ts';
+import type { RecoveryHit, RecoveryStudy, RecoveryWindow } from './recovery.ts';
 import type { PredicateResult, WindowReport } from './types.ts';
 
 const SCHEMA = `
@@ -144,6 +146,178 @@ export function saveStudy(db: DatabaseSync, searchId: string, snapshot: Snapshot
     db.exec('ROLLBACK');
     throw error;
   }
+}
+
+const HIT_CODE: Record<Hit, number> = { up: 1, down: -1, tie: 0, open: 2, censored: 3 };
+
+export function saveDrawdown(db: DatabaseSync, searchId: string, snapshot: Snapshot, study: DrawdownStudy, createdAt: string): void {
+  const datasetId = snapshot.contentHash.slice(0, 16);
+  const insertDataset = db.prepare(`
+    INSERT INTO datasets (id, symbol, bar_size, source, start_date, end_date, bar_count, content_hash, dividend_count, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO NOTHING
+  `);
+  const insertRun = db.prepare(`
+    INSERT INTO runs (
+      id, search_id, predicate_id, dataset_id, family, name, thesis, params_json, code_hash,
+      family_trials, sampler, direction, outcome, window_name, window_start, window_end,
+      n_events, n_spells, n_eligible, event_mean, baseline_mean, effect, cluster_t, notable,
+      stats_json, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const insertEvent = db.prepare(`
+    INSERT INTO events (run_id, symbol, event_date, outcome) VALUES (?, ?, ?, ?)
+  `);
+  db.exec('BEGIN');
+  try {
+    insertDataset.run(
+      datasetId,
+      snapshot.symbol,
+      snapshot.barSize,
+      snapshot.source,
+      snapshot.bars[0].date,
+      snapshot.bars[snapshot.bars.length - 1].date,
+      snapshot.bars.length,
+      snapshot.contentHash,
+      snapshot.dividendCount,
+      createdAt,
+    );
+    for (const cell of study.cells) {
+      for (const window of [cell.discovery, cell.holdout]) {
+        const runId = `${searchId}-${cell.predicateId}-${window.name}`;
+        insertRun.run(
+          runId,
+          searchId,
+          cell.predicateId,
+          datasetId,
+          'drawdown-from-high',
+          cell.name,
+          'First close at least this far below the range high. Outcome is which 3% side prints first.',
+          JSON.stringify({ range: cell.rangeId, drawdown: cell.level, barrier: study.barrier, horizon: study.horizon }),
+          cell.codeHash,
+          cell.familyTrials,
+          'crossing',
+          'either',
+          'barrier-plus-minus-3pct',
+          window.name,
+          window.start,
+          window.end,
+          window.decisive,
+          window.n,
+          window.baseline.decisive,
+          window.upShare,
+          window.baseline.upShare,
+          window.upShareGap,
+          window.z,
+          window.distinct ? 1 : 0,
+          JSON.stringify(storedCell(window)),
+          createdAt,
+        );
+        for (const event of window.events) {
+          insertEvent.run(runId, snapshot.symbol, event.date, HIT_CODE[event.hit]);
+        }
+      }
+    }
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+const RECOVERY_CODE: Record<RecoveryHit, number> = { up: 1, down: -1, tie: 0, open: 2, censored: 3, already: 4 };
+
+export function saveRecovery(db: DatabaseSync, searchId: string, snapshot: Snapshot, study: RecoveryStudy, createdAt: string): void {
+  const datasetId = snapshot.contentHash.slice(0, 16);
+  const insertDataset = db.prepare(`
+    INSERT INTO datasets (id, symbol, bar_size, source, start_date, end_date, bar_count, content_hash, dividend_count, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO NOTHING
+  `);
+  const insertRun = db.prepare(`
+    INSERT INTO runs (
+      id, search_id, predicate_id, dataset_id, family, name, thesis, params_json, code_hash,
+      family_trials, sampler, direction, outcome, window_name, window_start, window_end,
+      n_events, n_spells, n_eligible, event_mean, baseline_mean, effect, cluster_t, notable,
+      stats_json, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const insertEvent = db.prepare(`
+    INSERT INTO events (run_id, symbol, event_date, outcome) VALUES (?, ?, ?, ?)
+  `);
+  db.exec('BEGIN');
+  try {
+    insertDataset.run(
+      datasetId,
+      snapshot.symbol,
+      snapshot.barSize,
+      snapshot.source,
+      snapshot.bars[0].date,
+      snapshot.bars[snapshot.bars.length - 1].date,
+      snapshot.bars.length,
+      snapshot.contentHash,
+      snapshot.dividendCount,
+      createdAt,
+    );
+    for (const cell of study.cells) {
+      for (const window of [cell.discovery, cell.holdout]) {
+        const runId = `${searchId}-${cell.predicateId}-${window.name}`;
+        const gap = window.upShare == null || window.nullShare == null ? null : window.upShare - window.nullShare;
+        insertRun.run(
+          runId,
+          searchId,
+          cell.predicateId,
+          datasetId,
+          'recovery-vs-floor',
+          cell.name,
+          'Same dip entries. Outcome is +3% from the close before -20% from the reference high.',
+          JSON.stringify({
+            range: cell.rangeId,
+            drawdown: cell.level,
+            recovery: study.recovery,
+            floor: study.floor,
+            horizon: 'tape',
+            entries: 'same-crossing',
+          }),
+          cell.codeHash,
+          cell.familyTrials,
+          'crossing',
+          'either',
+          'plus3-from-close-or-minus20-from-high',
+          window.name,
+          window.start,
+          window.end,
+          window.decisive,
+          window.n + window.already,
+          window.separate.decisive,
+          window.upShare,
+          window.nullShare,
+          gap,
+          window.z,
+          window.distinct ? 1 : 0,
+          JSON.stringify(storedRecovery(window)),
+          createdAt,
+        );
+        for (const event of window.events) {
+          insertEvent.run(runId, snapshot.symbol, event.date, RECOVERY_CODE[event.hit]);
+        }
+      }
+    }
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+function storedRecovery(window: RecoveryWindow): Omit<RecoveryWindow, 'events'> {
+  const { events: _events, ...stats } = window;
+  return stats;
+}
+
+function storedCell(window: CellWindow): Omit<CellWindow, 'events' | 'baseline'> & { baselineUpShare: number | null } {
+  const { events: _events, baseline, ...stats } = window;
+  return { ...stats, baselineUpShare: baseline.upShare };
 }
 
 /** Events live in their own table. The run row keeps the summary and the other sampler's diagnostic. */

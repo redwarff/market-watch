@@ -1,4 +1,5 @@
 import { repo } from '@/db';
+import { isCrypto } from '@/lib/crypto';
 import { isFuture } from '@/lib/futures';
 import type { Quote } from '@/lib/types';
 import { FinnhubClient } from '@/providers/finnhub';
@@ -19,15 +20,15 @@ export async function POST(request: Request) {
   const symbol = cleanSymbol(parsed.data.symbol);
   if (!isSymbol(symbol)) return jsonError('Enter a US ticker symbol.', 400);
   if (repo.getTicker(symbol)) return jsonError('That ticker is already on the watch.', 409);
-  const future = isFuture(symbol);
+  const yahoo = isFuture(symbol) || isCrypto(symbol);
   const finnhub = new FinnhubClient();
-  if (!future && !finnhub.configured) {
+  if (!yahoo && !finnhub.configured) {
     return jsonError('Add FINNHUB_API_KEY to the server environment and restart.', 400);
   }
   let quote: Quote | null;
   let volume: number | null = null;
   try {
-    if (future) {
+    if (yahoo) {
       const priced = await new YahooHistory().futureQuote(symbol);
       quote = priced;
       volume = priced?.volume ?? null;
@@ -37,11 +38,13 @@ export async function POST(request: Request) {
   } catch (error) {
     return jsonError(error instanceof Error ? error.message : 'Quote failed.', 502);
   }
-  if (!quote) return jsonError(future ? 'No futures quote for that symbol.' : 'No US quote for that symbol.', 404);
+  if (!quote) {
+    return jsonError(yahoo ? 'No quote for that symbol.' : 'No US quote for that symbol.', 404);
+  }
   const ticker = {
     id: crypto.randomUUID(),
     symbol,
-    venue: future ? 'FUT' : 'US',
+    venue: isFuture(symbol) ? 'FUT' : isCrypto(symbol) ? 'CRYPTO' : 'US',
     name: (parsed.data.name || symbol).trim() || symbol,
     notes: '',
     muted: false,
@@ -65,7 +68,7 @@ export async function POST(request: Request) {
     low: quote.low,
     volume,
     ts: quote.ts,
-    source: 'finnhub-quote',
+    source: yahoo ? 'yahoo-chart' : 'finnhub-quote',
     extended: null,
   });
   bus.emit('ticker:added', symbol);

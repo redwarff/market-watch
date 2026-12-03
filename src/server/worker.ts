@@ -4,6 +4,7 @@ import { evaluate, type EvalAction } from '@/server/alerts';
 import { bus } from '@/server/bus';
 import { alertMessage } from '@/server/messages';
 import { settingsFromMap } from '@/server/settings';
+import { isCrypto } from '@/lib/crypto';
 import { futureSessionOpen, isFuture } from '@/lib/futures';
 import { etDayKey, etDayStartMs, isAfterClose, isIntradayWindow, isRegularPrint, isRegularSession } from '@/server/time';
 import { sleep } from '@/server/pacer';
@@ -14,6 +15,10 @@ import { TelegramNotifier } from '@/providers/telegram';
 import type { TradeStream } from '@/providers/types';
 import { YahooHistory } from '@/providers/yahoo';
 import type { AppSettings } from '@/lib/types';
+
+function quotesOnYahoo(symbol: string): boolean {
+  return isFuture(symbol) || isCrypto(symbol);
+}
 
 type JobKind = 'full' | 'charts' | 'daily' | 'news' | 'statements' | 'profile' | 'session' | 'dates';
 
@@ -221,7 +226,7 @@ class Engine {
   private async runJob(symbol: string, kind: JobKind) {
     const ticker = repo.getTicker(symbol);
     if (!ticker) return;
-    if (isFuture(ticker.symbol)) {
+    if (quotesOnYahoo(ticker.symbol)) {
       if (kind === 'full' || kind === 'charts') await this.jobCharts(ticker);
       if (kind === 'daily') await this.jobDaily(ticker, true);
       if (kind === 'full') await this.jobDaily(ticker, false);
@@ -380,7 +385,7 @@ class Engine {
 
   private async refreshQuotes() {
     const symbols = [...this.lives.keys()];
-    if (!this.finnhub.configured && !symbols.some(isFuture)) {
+    if (!this.finnhub.configured && !symbols.some(quotesOnYahoo)) {
       repo.setCache('finnhub.quotes', { ok: false, detail: 'Finnhub API key is not set.', updatedAt: Date.now() });
       return;
     }
@@ -388,7 +393,7 @@ class Engine {
     let failed = 0;
     for (const symbol of symbols) {
       try {
-        if (isFuture(symbol)) {
+        if (quotesOnYahoo(symbol)) {
           const quote = await this.yahoo.futureQuote(symbol);
           if (!quote) continue;
           this.applyFutureQuote(symbol, quote);
@@ -419,7 +424,7 @@ class Engine {
     }
     try {
       const posts = await reddit.fetchMentions(
-        [...this.lives.keys()].filter((symbol) => !isFuture(symbol)),
+        [...this.lives.keys()].filter((symbol) => !quotesOnYahoo(symbol)),
         this.settings.subreddits,
       );
       const grouped = new Map<string, typeof posts>();
@@ -457,7 +462,7 @@ class Engine {
         bus.emit('status', { ws: state, detail });
       },
     );
-    this.stream.start([...this.lives.keys()].filter((symbol) => !isFuture(symbol)));
+    this.stream.start([...this.lives.keys()].filter((symbol) => !quotesOnYahoo(symbol)));
   }
 
   private onTrade(trade: { symbol: string; price: number; ts: number }) {
@@ -565,7 +570,7 @@ class Engine {
       prevClose: live.prevClose,
       now: Date.now(),
       muted: live.muted,
-      sessionOpen: isFuture(live.symbol)
+      sessionOpen: quotesOnYahoo(live.symbol)
         ? live.ts != null && futureSessionOpen(live.ts)
         : isRegularSession() && live.ts != null && isRegularPrint(live.ts),
       dailyReady: live.quoteDay === day,
@@ -573,7 +578,7 @@ class Engine {
       suddenThreshold: live.suddenMovePct ?? this.settings.suddenMovePct,
       windowMs: this.settings.suddenWindowMinutes * 60 * 1000,
       cooldownMs: this.settings.suddenCooldownMinutes * 60 * 1000,
-      ticks: isFuture(live.symbol) ? live.ticks : live.ticks.filter((tick) => isRegularPrint(tick.ts)),
+      ticks: quotesOnYahoo(live.symbol) ? live.ticks : live.ticks.filter((tick) => isRegularPrint(tick.ts)),
       alerts: repo.listAlerts(live.id).map((alert) => ({
         id: alert.id,
         direction: alert.direction,
@@ -641,7 +646,7 @@ class Engine {
   }
 
   private sample(live: Live, ts: number, price: number) {
-    if (isFuture(live.symbol) ? !futureSessionOpen(ts) : !isRegularPrint(ts)) return;
+    if (quotesOnYahoo(live.symbol) ? !futureSessionOpen(ts) : !isRegularPrint(ts)) return;
     if (ts - live.lastMemSample >= 5000) {
       live.ticks.push({ ts, price });
       live.lastMemSample = ts;
@@ -732,10 +737,10 @@ class Engine {
       volume: snapshot?.volume ?? null,
       ts: snapshot?.ts ?? null,
       extended: snapshot?.extended ?? null,
-      quoteDay: isFuture(ticker.symbol) && snapshot?.ts && etDayKey(new Date(snapshot.ts)) === today ? today : quoteDay,
+      quoteDay: quotesOnYahoo(ticker.symbol) && snapshot?.ts && etDayKey(new Date(snapshot.ts)) === today ? today : quoteDay,
       ticks: repo
         .ticksSince(ticker.id, now - 2 * 60 * 60 * 1000)
-        .filter((tick) => (isFuture(ticker.symbol) ? futureSessionOpen(tick.ts, now) : isRegularPrint(tick.ts))),
+        .filter((tick) => (quotesOnYahoo(ticker.symbol) ? futureSessionOpen(tick.ts, now) : isRegularPrint(tick.ts))),
       lastMemSample: 0,
       lastDbSample: 0,
       firedDay: today,
@@ -757,7 +762,7 @@ class Engine {
       return;
     }
     this.lives.set(symbol, this.createLive(ticker));
-    if (!isFuture(symbol)) this.stream?.subscribe(symbol);
+    if (!quotesOnYahoo(symbol)) this.stream?.subscribe(symbol);
     this.enqueue(symbol, 'full');
   }
 

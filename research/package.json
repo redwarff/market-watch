@@ -4,7 +4,12 @@
   "type": "module",
   "scripts": {
     "study": "node --experimental-sqlite --disable-warning=ExperimentalWarning --import tsx src/run.ts",
-    "test": "node --experimental-sqlite --disable-warning=ExperimentalWarning --import tsx --test src/framework.test.ts"
+    "drawdown": "node --experimental-sqlite --disable-warning=ExperimentalWarning --import tsx src/run-drawdown.ts",
+    "recovery": "node --experimental-sqlite --disable-warning=ExperimentalWarning --import tsx src/run-recovery.ts",
+    "names": "node --experimental-sqlite --disable-warning=ExperimentalWarning --import tsx src/run-names.ts",
+    "ordinary": "node --experimental-sqlite --disable-warning=ExperimentalWarning --import tsx src/run-ordinary.ts",
+    "strategy": "node --experimental-sqlite --disable-warning=ExperimentalWarning --import tsx src/run-strategy.ts",
+    "test": "node --experimental-sqlite --disable-warning=ExperimentalWarning --import tsx --test src/framework.test.ts src/barrier.test.ts src/recovery.test.ts src/adjust.test.ts src/ordinary.test.ts src/strategy.test.ts"
   },
   "devDependencies": {
     "@types/node": "^24.3.0",

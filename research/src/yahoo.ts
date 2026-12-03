@@ -5,15 +5,22 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 /** First SPY session. `range=max` on this endpoint returns monthly bars, so the span is explicit. */
 const SPY_FIRST_TRADE = 728317800;
 
+export type SplitEvent = { date: string; numerator: number; denominator: number };
+
 export type Download = {
   bars: Bar[];
-  splits: { date: string; numerator: number; denominator: number }[];
+  splits: SplitEvent[];
   dividendCount: number;
 };
 
 export async function downloadSpyDaily(now = new Date()): Promise<Download> {
-  const url = new URL('https://query1.finance.yahoo.com/v8/finance/chart/SPY');
-  url.searchParams.set('period1', String(SPY_FIRST_TRADE));
+  return downloadDaily('SPY', SPY_FIRST_TRADE, now);
+}
+
+/** Daily bars from Yahoo. `period1` is unix seconds. Pass an early value; `range=max` downsamples to months. */
+export async function downloadDaily(symbol: string, period1: number, now = new Date()): Promise<Download> {
+  const url = new URL(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}`);
+  url.searchParams.set('period1', String(period1));
   url.searchParams.set('period2', String(Math.floor(now.getTime() / 1000)));
   url.searchParams.set('interval', '1d');
   url.searchParams.set('events', 'div|split');

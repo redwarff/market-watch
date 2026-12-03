@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isCrypto } from '@/lib/crypto';
 import { isFuture } from '@/lib/futures';
 
 export const loginSchema = z.object({
@@ -39,6 +40,6 @@ export function cleanSymbol(input: string): string {
 }
 
 export function isSymbol(symbol: string): boolean {
-  if (isFuture(symbol)) return true;
+  if (isFuture(symbol) || isCrypto(symbol)) return true;
   return /^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol);
 }
