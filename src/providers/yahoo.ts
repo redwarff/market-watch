@@ -97,6 +97,11 @@ export class YahooHistory implements HistorySource {
     return pacer.run(() => this.chart(symbol, chart.interval, chart.range));
   }
 
+  /** Chart bars for a symbol Yahoo lists. Used when the spot feed has no series. */
+  history(symbol: string, interval: string, range: string): Promise<CandleBar[]> {
+    return pacer.run(() => this.chart(symbol, interval, range)).then((result) => result.bars);
+  }
+
   async statements(symbol: string): Promise<{ description: string; rows: StatementRow[] }> {
     return pacer.run(() => this.summary(symbol));
   }

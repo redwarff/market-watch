@@ -23,8 +23,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/" className={path === '/' ? 'active' : ''}>
             Watch
           </Link>
+          <Link href="/ftmo" className={path.startsWith('/ftmo') ? 'active' : ''}>
+            FTMO
+          </Link>
           <Link href="/calendar" className={path.startsWith('/calendar') ? 'active' : ''}>
             Calendar
+          </Link>
+          <Link href="/sessions" className={path.startsWith('/sessions') ? 'active' : ''}>
+            Sessions
+          </Link>
+          <Link href="/ideas" className={path.startsWith('/ideas') ? 'active' : ''}>
+            Ideas
           </Link>
           <Link href="/settings" className={path.startsWith('/settings') ? 'active' : ''}>
             Settings
