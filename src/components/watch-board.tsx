@@ -270,11 +270,16 @@ export function WatchBoard() {
                     </td>
                     <td>
                       <div className="num">{row.symbol}</div>
-                      {row.dates.length > 0 ? (
+                      {(row.dates.length > 0 || (row.catalysts?.length ?? 0) > 0) ? (
                         <div className="symbol-dates">
                           {row.dates.map((date) => (
                             <span key={date.id} className={date.urgent ? 'tag impact-high' : 'tag'}>
                               {date.text}
+                            </span>
+                          ))}
+                          {(row.catalysts ?? []).map((item) => (
+                            <span key={item.id} className={item.urgent ? 'tag impact-high' : 'tag'}>
+                              {item.text}
                             </span>
                           ))}
                         </div>
@@ -412,11 +417,16 @@ function QuoteCard({
         <div className="quote-id">
           <div className="num sym">{row.symbol}</div>
           <div className="name">{row.name || row.symbol}</div>
-          {row.dates.length > 0 ? (
+          {(row.dates.length > 0 || (row.catalysts?.length ?? 0) > 0) ? (
             <div className="symbol-dates">
               {row.dates.map((date) => (
                 <span key={date.id} className={date.urgent ? 'tag impact-high' : 'tag'}>
                   {date.text}
+                </span>
+              ))}
+              {(row.catalysts ?? []).map((item) => (
+                <span key={item.id} className={item.urgent ? 'tag impact-high' : 'tag'}>
+                  {item.text}
                 </span>
               ))}
             </div>

@@ -1,0 +1,91 @@
+import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+import { repo } from '@/db';
+import type { CatalystWrite } from '@/lib/types';
+import { parseBrief, prepareBrief } from '@/server/brief';
+import { etDayKey } from '@/server/time';
+
+const BRIEF_SYNC_KEY = 'brief.sync';
+
+/** Load brief/news.json when its contents changed. A repeat start with the same file does nothing. */
+export function syncBriefFile(root = process.cwd()) {
+  const file = path.join(root, 'brief', 'news.json');
+  if (!fs.existsSync(file)) return;
+  const raw = fs.readFileSync(file);
+  const hash = crypto.createHash('sha256').update(raw).digest('hex');
+  if (repo.getSetting(BRIEF_SYNC_KEY) === hash) return;
+  const result = applyBrief(JSON.parse(raw.toString('utf8')) as unknown);
+  if (result.skipped.length > 0) {
+    console.log(`[brief] skipped ${result.skipped.join(', ')}; will try again on the next start.`);
+  } else {
+    repo.setSettings({ [BRIEF_SYNC_KEY]: hash });
+  }
+  console.log(`[brief] stored ${result.upserted} from brief/news.json`);
+}
+
+export type ApplyResult = {
+  upserted: number;
+  briefed: string[];
+  skipped: string[];
+};
+
+export function applyBrief(payload: unknown, now = Date.now()): ApplyResult {
+  const parsed = parseBrief(payload);
+  const tickers = repo.listTickers();
+  const ids = new Map(tickers.map((ticker) => [ticker.symbol.toUpperCase(), ticker.id]));
+  const prepared = prepareBrief(parsed, ids.keys());
+  const items: CatalystWrite[] = prepared.items.map((item) => ({
+    tickerId: ids.get(item.symbol) as string,
+    externalId: item.externalId,
+    title: item.title,
+    kind: item.kind,
+    status: item.status,
+    date: item.date,
+    source: item.source,
+    url: item.url,
+    fact: item.fact,
+    impact: item.impact,
+    scenarios: item.scenarios,
+  }));
+  repo.saveBrief(
+    items,
+    prepared.briefed.map((symbol) => ids.get(symbol) as string),
+    now,
+  );
+  const skipped = prepared.skipped.length ? ` Skipped ${prepared.skipped.join(', ')}.` : '';
+  repo.setCache('brief', {
+    ok: prepared.skipped.length === 0,
+    detail: `Checked ${prepared.briefed.length}, stored ${items.length}.${skipped}`.trim(),
+    updatedAt: now,
+  });
+  return { upserted: items.length, briefed: prepared.briefed, skipped: prepared.skipped };
+}
+
+export function buildBriefContext() {
+  const catalysts = repo.listCatalysts();
+  const briefs = new Map(repo.listBriefTimes().map((row) => [row.tickerId, row.briefedAt]));
+  const dates = repo.listCompanyDates();
+  return {
+    today: etDayKey(),
+    symbols: repo.listTickers().map((ticker) => ({
+      symbol: ticker.symbol,
+      name: ticker.name,
+      briefedAt: briefs.get(ticker.id) ?? null,
+      dates: dates
+        .filter((date) => date.tickerId === ticker.id)
+        .map((date) => ({ kind: date.kind, date: date.date, detail: date.detail })),
+      catalysts: catalysts
+        .filter((item) => item.tickerId === ticker.id)
+        .map((item) => ({
+          title: item.title,
+          status: item.status,
+          date: item.date,
+          url: item.url,
+          impact: item.impact,
+          fact: item.fact,
+          scenarios: item.scenarios,
+        })),
+    })),
+  };
+}

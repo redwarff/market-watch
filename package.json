@@ -6,7 +6,8 @@
     "dev": "node --experimental-sqlite --use-system-ca --disable-warning=ExperimentalWarning ./node_modules/next/dist/bin/next dev",
     "build": "next build",
     "start": "node --experimental-sqlite --use-system-ca --disable-warning=ExperimentalWarning ./node_modules/next/dist/bin/next start",
-    "test": "tsx --test src/server/*.test.ts"
+    "test": "tsx --test src/server/*.test.ts",
+    "brief": "node --experimental-sqlite --use-system-ca --disable-warning=ExperimentalWarning ./node_modules/tsx/dist/cli.mjs scripts/brief.ts"
   },
   "dependencies": {
     "jose": "^6.1.0",

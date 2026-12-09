@@ -7,6 +7,12 @@ import type {
   CacheRow,
   CandleBar,
   CompanyProfile,
+  Catalyst,
+  CatalystImpact,
+  CatalystKind,
+  CatalystScenario,
+  CatalystStatus,
+  CatalystWrite,
   CompanyDate,
   CompanyDateKind,
   ExtendedQuote,
@@ -173,6 +179,29 @@ CREATE TABLE IF NOT EXISTS company_dates (
   when_label TEXT NOT NULL DEFAULT '',
   estimated INTEGER NOT NULL DEFAULT 0,
   detail TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS catalysts (
+  id TEXT PRIMARY KEY,
+  ticker_id TEXT NOT NULL REFERENCES tickers(id) ON DELETE CASCADE,
+  external_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  status TEXT NOT NULL,
+  date TEXT NOT NULL DEFAULT '',
+  source TEXT NOT NULL DEFAULT '',
+  url TEXT NOT NULL DEFAULT '',
+  fact TEXT NOT NULL DEFAULT '',
+  impact TEXT NOT NULL DEFAULT 'med',
+  scenarios_json TEXT NOT NULL DEFAULT '[]',
+  briefed_at INTEGER NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS catalysts_ticker_external ON catalysts (ticker_id, external_id);
+
+CREATE TABLE IF NOT EXISTS catalyst_briefs (
+  ticker_id TEXT PRIMARY KEY REFERENCES tickers(id) ON DELETE CASCADE,
+  briefed_at INTEGER NOT NULL
 );
 `;
 
@@ -401,6 +430,75 @@ function asDateKind(value: string): CompanyDateKind {
   return 'earnings';
 }
 
+type CatalystRow = {
+  id: string;
+  ticker_id: string;
+  title: string;
+  kind: string;
+  status: string;
+  date: string;
+  source: string;
+  url: string;
+  fact: string;
+  impact: string;
+  scenarios_json: string;
+  briefed_at: number;
+};
+
+function mapCatalyst(row: CatalystRow): Catalyst {
+  return {
+    id: row.id,
+    tickerId: row.ticker_id,
+    title: row.title,
+    kind: asCatalystKind(row.kind),
+    status: asCatalystStatus(row.status),
+    date: row.date,
+    source: row.source,
+    url: row.url,
+    fact: row.fact,
+    impact: asCatalystImpact(row.impact),
+    scenarios: asScenarios(row.scenarios_json),
+    briefedAt: row.briefed_at,
+  };
+}
+
+function asCatalystKind(value: string): CatalystKind {
+  if (
+    value === 'filing' ||
+    value === 'legal' ||
+    value === 'regulatory' ||
+    value === 'product' ||
+    value === 'customer' ||
+    value === 'guidance' ||
+    value === 'other'
+  ) {
+    return value;
+  }
+  return 'other';
+}
+
+function asCatalystStatus(value: string): CatalystStatus {
+  if (value === 'upcoming' || value === 'happened' || value === 'missed') return value;
+  return 'happened';
+}
+
+function asCatalystImpact(value: string): CatalystImpact {
+  if (value === 'high' || value === 'med') return value;
+  return 'med';
+}
+
+function asScenarios(value: string): CatalystScenario[] {
+  const parsed = parseJson<unknown>(value, []);
+  if (!Array.isArray(parsed)) return [];
+  return parsed.flatMap((item) => {
+    if (!item || typeof item !== 'object') return [];
+    const result = String((item as { result?: unknown }).result || '').trim();
+    const pricing = String((item as { pricing?: unknown }).pricing || '').trim();
+    if (!result || !pricing) return [];
+    return [{ result, pricing }];
+  });
+}
+
 function asImpact(value: string): MacroImpact {
   if (value === 'high' || value === 'med' || value === 'low') return value;
   return 'low';
@@ -612,6 +710,62 @@ export const repo = {
       ? many<CompanyDateRow>('SELECT * FROM company_dates WHERE ticker_id = ? ORDER BY date, kind', tickerId)
       : many<CompanyDateRow>('SELECT * FROM company_dates ORDER BY date, kind');
     return rows.map(mapCompanyDate);
+  },
+
+  saveBrief(items: CatalystWrite[], briefedTickerIds: string[], now: number) {
+    const statement = getDb().prepare(
+      `INSERT INTO catalysts
+        (id, ticker_id, external_id, title, kind, status, date, source, url, fact, impact, scenarios_json, briefed_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(ticker_id, external_id) DO UPDATE SET
+         title = excluded.title,
+         kind = excluded.kind,
+         status = excluded.status,
+         date = excluded.date,
+         source = excluded.source,
+         url = excluded.url,
+         fact = excluded.fact,
+         impact = excluded.impact,
+         scenarios_json = excluded.scenarios_json,
+         briefed_at = excluded.briefed_at`,
+    );
+    const mark = getDb().prepare(
+      `INSERT INTO catalyst_briefs (ticker_id, briefed_at) VALUES (?, ?)
+       ON CONFLICT(ticker_id) DO UPDATE SET briefed_at = excluded.briefed_at`,
+    );
+    transaction(() => {
+      for (const item of items) {
+        statement.run(
+          crypto.randomUUID(),
+          item.tickerId,
+          item.externalId,
+          item.title,
+          item.kind,
+          item.status,
+          item.date,
+          item.source,
+          item.url,
+          item.fact,
+          item.impact,
+          JSON.stringify(item.scenarios),
+          now,
+        );
+      }
+      for (const tickerId of briefedTickerIds) mark.run(tickerId, now);
+    });
+  },
+
+  listCatalysts(tickerId?: string): Catalyst[] {
+    const rows = tickerId
+      ? many<CatalystRow>('SELECT * FROM catalysts WHERE ticker_id = ? ORDER BY date, title', tickerId)
+      : many<CatalystRow>('SELECT * FROM catalysts ORDER BY date, title');
+    return rows.map(mapCatalyst);
+  },
+
+  listBriefTimes(): { tickerId: string; briefedAt: number }[] {
+    return many<{ ticker_id: string; briefed_at: number }>('SELECT ticker_id, briefed_at FROM catalyst_briefs').map(
+      (row) => ({ tickerId: row.ticker_id, briefedAt: row.briefed_at }),
+    );
   },
 
   getSnapshot(tickerId: string): Snapshot | null {

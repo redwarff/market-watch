@@ -31,6 +31,7 @@ const LABELS: Record<string, string> = {
   news: 'Headlines',
   'macro.calendar': 'Macro calendar',
   'company.dates': 'Company dates',
+  brief: 'News brief',
   reddit: 'Reddit',
   telegram: 'Telegram',
 };

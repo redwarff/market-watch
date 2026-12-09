@@ -165,6 +165,7 @@ export type WatchRow = {
   ts: number | null;
   extended: ExtendedQuote | null;
   dates: WatchDate[];
+  catalysts: WatchDate[];
   armedAlerts: number;
   firedToday: AlertKind[];
 };
@@ -207,6 +208,10 @@ export type TickerDetail = {
   alerts: PriceAlert[];
   events: AlertEvent[];
   dates: CompanyDateView[];
+  brief: {
+    briefedAt: number | null;
+    items: CatalystView[];
+  };
   updated: {
     profile: number | null;
     statements: number | null;
@@ -232,6 +237,50 @@ export type PriceEvent = {
   volume: number | null;
   ts: number | null;
   extended: ExtendedQuote | null;
+};
+
+export type CatalystKind = 'filing' | 'legal' | 'regulatory' | 'product' | 'customer' | 'guidance' | 'other';
+
+export type CatalystStatus = 'upcoming' | 'happened' | 'missed';
+
+export type CatalystImpact = 'high' | 'med';
+
+export type CatalystScenario = {
+  result: string;
+  pricing: string;
+};
+
+export type Catalyst = {
+  id: string;
+  tickerId: string;
+  title: string;
+  kind: CatalystKind;
+  status: CatalystStatus;
+  date: string;
+  source: string;
+  url: string;
+  fact: string;
+  impact: CatalystImpact;
+  scenarios: CatalystScenario[];
+  briefedAt: number;
+};
+
+export type CatalystWrite = {
+  tickerId: string;
+  externalId: string;
+  title: string;
+  kind: CatalystKind;
+  status: CatalystStatus;
+  date: string;
+  source: string;
+  url: string;
+  fact: string;
+  impact: CatalystImpact;
+  scenarios: CatalystScenario[];
+};
+
+export type CatalystView = Omit<Catalyst, 'tickerId' | 'briefedAt'> & {
+  timing: string;
 };
 
 export type CompanyDateKind = 'earnings' | 'ex_dividend' | 'dividend';

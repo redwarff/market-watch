@@ -1,0 +1,292 @@
+{
+  "checked": ["META", "AMZN", "BABA", "GOOG", "ABVX", "NVDA", "MSFT", "GC=F", "BTC-USD", "TSLA", "AAPL", "AMD"],
+  "items": [
+    {
+      "symbol": "NVDA",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm",
+      "title": "10-Q due today",
+      "kind": "filing",
+      "status": "upcoming",
+      "date": "2026-12-09",
+      "source": "SEC",
+      "fact": "On December 4 Nvidia filed a notice that it could not file the 10-Q for the quarter ended October 25 on time. The notice cites an ongoing board investigation, material weaknesses in internal control, and an export-control review, and says the report will be filed within the five-calendar-day extension. That window ends today.",
+      "impact": "high",
+      "scenarios": [
+        {
+          "result": "Files today and leaves the reported quarter unchanged",
+          "pricing": "Usually a relief bid, because the late-filing risk comes off. The tape then goes back to the export-control investigation."
+        },
+        {
+          "result": "Files today but adds a new control or export disclosure",
+          "pricing": "The quarter can stand and the stock still derate, because buyers wait to see whether the investigation changes earnings, China sales, or the buyback."
+        },
+        {
+          "result": "Misses today",
+          "pricing": "Nvidia would be late on a quarterly report after the only extension. That kind of miss often gaps the stock down until a new filing date is set, and it can block a shelf registration that requires timely reports."
+        }
+      ]
+    },
+    {
+      "symbol": "NVDA",
+      "url": "https://apnews.com/article/nvidia-megaspeed-justice-department-chips-china-67fe564c3127ff479cc61f6b170ee8e5",
+      "title": "DOJ chip-diversion case",
+      "kind": "legal",
+      "status": "happened",
+      "date": "2026-12-08",
+      "source": "Associated Press",
+      "fact": "On December 8 the Justice Department unsealed an indictment alleging a Chinese businessman working with Megaspeed, and two men tied to Super Micro, conspired to divert servers containing Nvidia chips to China. Nvidia was not charged and said it is cooperating.",
+      "impact": "high",
+      "scenarios": [
+        {
+          "result": "The case stays with the three defendants",
+          "pricing": "The stock usually treats that as a customer-compliance story. The first drop can fade if the 10-Q adds no Nvidia liability."
+        },
+        {
+          "result": "A later charge or the 10-Q ties Nvidia to an export violation",
+          "pricing": "That is the outcome that can reprice the stock, because it puts controls, China revenue, and the buyback in question at once."
+        }
+      ]
+    },
+    {
+      "symbol": "AMZN",
+      "url": "https://digital-markets-act.ec.europa.eu/commission-designates-amazons-and-microsofts-cloud-services-under-digital-markets-act-2026-12-08_en",
+      "title": "AWS named cloud gatekeeper",
+      "kind": "regulatory",
+      "status": "happened",
+      "date": "2026-12-08",
+      "source": "European Commission",
+      "fact": "On December 8 the European Commission designated Amazon Web Services a cloud gatekeeper under the Digital Markets Act. Amazon has six months to bring AWS into compliance. The Commission did not publish a calendar day for that deadline.",
+      "impact": "high",
+      "scenarios": [
+        {
+          "result": "AWS complies and the rules mostly change contract terms",
+          "pricing": "A known regulatory cost is usually absorbed. AWS is large enough that a forced cut in switching friction can still pressure the cloud multiple."
+        },
+        {
+          "result": "Amazon wins a suspension on appeal",
+          "pricing": "The overhang lifts and the stock tends to retrace the designation move."
+        },
+        {
+          "result": "The Commission opens a non-compliance case",
+          "pricing": "DMA penalties and mandated changes to a core profit pool are the branch that can keep pressure on the shares past the headline."
+        }
+      ]
+    },
+    {
+      "symbol": "MSFT",
+      "url": "https://digital-markets-act.ec.europa.eu/commission-designates-amazons-and-microsofts-cloud-services-under-digital-markets-act-2026-12-08_en",
+      "title": "Azure named cloud gatekeeper",
+      "kind": "regulatory",
+      "status": "happened",
+      "date": "2026-12-08",
+      "source": "European Commission",
+      "fact": "On December 8 the European Commission designated Microsoft Azure a cloud gatekeeper under the Digital Markets Act. Microsoft has six months to bring Azure into compliance. The Commission did not publish a calendar day for that deadline.",
+      "impact": "high",
+      "scenarios": [
+        {
+          "result": "Azure complies and the rules mostly change contract terms",
+          "pricing": "A known cost is usually absorbed. Rules that make it easier to leave Azure can still weigh on the cloud multiple, which is a large part of the valuation."
+        },
+        {
+          "result": "Microsoft wins a suspension on appeal",
+          "pricing": "The overhang lifts and the stock tends to retrace the designation move."
+        },
+        {
+          "result": "The Commission opens a non-compliance case",
+          "pricing": "Fines plus mandated changes to Azure are the branch that can keep the shares under pressure after the first reaction."
+        }
+      ]
+    },
+    {
+      "symbol": "ABVX",
+      "url": "https://stockanalysis.com/quote/epa/ABVX/transcripts/795589-piper-sandler-38th-annual-healthcare-conference/",
+      "title": "Obefazimod NDA this month",
+      "kind": "regulatory",
+      "status": "upcoming",
+      "date": "",
+      "source": "Abivax",
+      "fact": "At a December 3 conference, Abivax said it is on track to submit the obefazimod ulcerative-colitis application in late December. Stability data for three lots is to follow at the end of January and, the company says, should not move the review clock. Management expects a standard review of about 12 months and a January release confirming the filing. No calendar day was given.",
+      "impact": "high",
+      "scenarios": [
+        {
+          "result": "The application is filed in December and later accepted",
+          "pricing": "For a company this size, a clean filing is the step that starts the review. The stock often rises on the filing and then waits on acceptance, which management put about two months out."
+        },
+        {
+          "result": "December passes with no filing",
+          "pricing": "A slip of the date the company has repeated all year is taken as an execution miss. Biotech shares in that spot usually drop until a new day is set."
+        },
+        {
+          "result": "The FDA refuses to file or later rejects the application",
+          "pricing": "That is the outcome that can cut the valuation hard, because obefazimod is the lead asset. A refuse-to-file is faster and often sharper than a review that runs the full year and then fails."
+        }
+      ]
+    },
+    {
+      "symbol": "GC=F",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "title": "Fed decision today",
+      "kind": "other",
+      "status": "upcoming",
+      "date": "2026-12-09",
+      "source": "Federal Reserve",
+      "fact": "The Fed calendar sets a two-day FOMC meeting for December 8–9, with the policy statement and new economic projections at 2:00 p.m. Eastern today and the chair’s press conference at 2:30. No statement for this meeting was posted on the calendar yet.",
+      "impact": "high",
+      "scenarios": [
+        {
+          "result": "Rates rise and the projections show more tightening in 2027",
+          "pricing": "Gold usually falls when real yields and the dollar move up together. The size of the drop follows how far the new path sits above what was already priced."
+        },
+        {
+          "result": "Rates rise but the chair points to a pause",
+          "pricing": "The expected hike is often already in the price. Gold can bounce if the 2027 path is easier than the market feared going into the meeting."
+        },
+        {
+          "result": "The Fed holds, or it raises by more than a quarter point",
+          "pricing": "A hold is the relief case and often lifts gold. A larger hike is the selloff, because it reprices both the dollar and real yields at once."
+        }
+      ]
+    },
+    {
+      "symbol": "BTC-USD",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "title": "Fed decision today",
+      "kind": "other",
+      "status": "upcoming",
+      "date": "2026-12-09",
+      "source": "Federal Reserve",
+      "fact": "The Fed calendar sets a two-day FOMC meeting for December 8–9, with the policy statement and new economic projections at 2:00 p.m. Eastern today and the chair’s press conference at 2:30. No statement for this meeting was posted on the calendar yet.",
+      "impact": "high",
+      "scenarios": [
+        {
+          "result": "Rates rise and the projections show more tightening in 2027",
+          "pricing": "Bitcoin usually trades with liquidity. A harder path drains risk appetite and the price tends to fall with other high-beta assets."
+        },
+        {
+          "result": "Rates rise but the chair points to a pause",
+          "pricing": "If the hike was expected, bitcoin can hold or bounce when the forward path is easier than feared. The press conference matters more than the quarter-point itself."
+        },
+        {
+          "result": "The Fed holds, or it raises by more than a quarter point",
+          "pricing": "A hold is the squeeze higher. A larger hike is the air pocket, because it tightens financial conditions faster than the market had in the price."
+        }
+      ]
+    },
+    {
+      "symbol": "TSLA",
+      "url": "https://www.investing.com/news/stock-market-news/tesla-faces-pressure-to-prove-cybercab-optimus-plans-after-spacex-deal-collapse-5071698",
+      "title": "SpaceX merger talks ended",
+      "kind": "other",
+      "status": "happened",
+      "date": "2026-12-07",
+      "source": "Reuters",
+      "fact": "SpaceX said on December 7 that merger talks with Tesla ended over price and other terms, and that its board dissolved the committee reviewing a combination. Tesla’s chair had told shareholders on December 3 that the talks were still progressing.",
+      "impact": "high",
+      "scenarios": []
+    },
+    {
+      "symbol": "TSLA",
+      "url": "https://www.caranddriver.com/news/a74615068/tesla-cybercab-delivery-software-issues/",
+      "title": "Cybercab sales this month",
+      "kind": "product",
+      "status": "upcoming",
+      "date": "",
+      "source": "Car and Driver",
+      "fact": "At the December 3 shareholder meeting, Elon Musk said Tesla would sell a few Cybercabs this month, but that the software an owner needs was not finished and should arrive in a week or two. The cars would be limited to existing robotaxi zones. No delivery day was given. NHTSA is investigating how Tesla decided the car is street legal.",
+      "impact": "high",
+      "scenarios": [
+        {
+          "result": "A few cars are delivered in December",
+          "pricing": "A real handover, even a small one, supports the robotaxi story the valuation rests on. The move is usually about proof of delivery, not the number of cars."
+        },
+        {
+          "result": "December ends with no customer delivery",
+          "pricing": "Another slipped start is treated as a delay of the product the stock is priced for. The shares tend to give back the anticipation."
+        },
+        {
+          "result": "NHTSA blocks a car with no wheel or pedals",
+          "pricing": "A finding that the car cannot be sold as street legal hits the Cybercab plan directly and is the branch that can reprice the autonomy story."
+        }
+      ]
+    },
+    {
+      "symbol": "AAPL",
+      "url": "https://www.investing.com/news/stock-market-news/apple-challenges-astonishing-unprecedented-2-billion-eu-fine-in-spotify-case-5076051",
+      "title": "EU music-app fine appeal",
+      "kind": "legal",
+      "status": "happened",
+      "date": "2026-12-09",
+      "source": "Reuters",
+      "fact": "On December 9 Apple asked the EU General Court to overturn a 1.84 billion euro fine from 2024 for restricting music apps, including Spotify, from telling users about offers outside the App Store. The hearing was held. The court has not ruled, and no judgment date was given.",
+      "impact": "med",
+      "scenarios": [
+        {
+          "result": "The court upholds the fine and the restriction finding",
+          "pricing": "The cash fine is small next to Apple. The part that can linger is a ruling that Apple still cannot block developers from steering users off the App Store."
+        },
+        {
+          "result": "The court cuts or annuls the fine",
+          "pricing": "A reversal removes a penalty and weakens the steering case. For a company this size it is usually a relief, not a rerate, unless the judges also narrow the rule on outside offers."
+        }
+      ]
+    },
+    {
+      "symbol": "AMD",
+      "url": "https://www.cnbc.com/2026/12/07/amd-china-export-controls-nvidia.html",
+      "title": "China GPU sales not material",
+      "kind": "guidance",
+      "status": "happened",
+      "date": "2026-12-07",
+      "source": "CNBC",
+      "fact": "At a December 7 investor conference, AMD’s finance chief said data-center GPU sales into China were not material in the prior two quarters, and that the company does not expect the latest export rules to materially change revenue because demand exceeds supply. AMD said it complies with U.S. export controls.",
+      "impact": "med",
+      "scenarios": []
+    },
+    {
+      "symbol": "GOOG",
+      "url": "https://eulawlive.com/oj-alphabet-challenges-commissions-google-play-anti-steering-decision/",
+      "title": "Google Play DMA appeal",
+      "kind": "legal",
+      "status": "happened",
+      "date": "2026-12-07",
+      "source": "EU Law Live",
+      "fact": "A notice published December 7 says Alphabet has asked the EU General Court to annul the Commission’s July 23, 2026 decision that Google Play broke the Digital Markets Act anti-steering rule, or to annul or reduce the fine. The case is T-666/26. No hearing date is given.",
+      "impact": "med",
+      "scenarios": [
+        {
+          "result": "The court annuls the decision or cuts the fine",
+          "pricing": "Play billing rules are a real profit pool. A win would lift the regulatory overhang on app-store fees. The cash fine itself is secondary."
+        },
+        {
+          "result": "The court upholds the decision",
+          "pricing": "The steering rules stay. The stock usually fades the appeal and prices Play as a business that must let developers point users to outside offers."
+        }
+      ]
+    },
+    {
+      "symbol": "BABA",
+      "url": "https://www.bis.gov/media/documents/faq-12.1.2026.pdf",
+      "title": "China compute license deadline",
+      "kind": "regulatory",
+      "status": "upcoming",
+      "date": "2027-02-17",
+      "source": "BIS",
+      "fact": "A BIS FAQ updated December 1 says data centers that were already providing remote access above 12 million aggregate TPP to companies headquartered in Country Group D:5 or Macau have until February 17, 2027 to obtain authorization to continue. China is in that group. The FAQ does not name Alibaba.",
+      "impact": "med",
+      "scenarios": [
+        {
+          "result": "The centers Alibaba uses are authorized to continue",
+          "pricing": "Cloud growth keeps the supply it already has. The stock treats February as a cleared hurdle and goes back to demand."
+        },
+        {
+          "result": "Authorization is refused for capacity Alibaba relies on",
+          "pricing": "A forced cut in outside compute lands on cloud growth and capital spending. That is the branch that can reprice the cloud story before the next earnings report."
+        },
+        {
+          "result": "February 17 arrives with requests still unanswered",
+          "pricing": "Customers and suppliers pause. The shares tend to drift until BIS says the access can continue or must stop."
+        }
+      ]
+    }
+  ]
+}

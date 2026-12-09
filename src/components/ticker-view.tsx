@@ -17,7 +17,7 @@ import {
   sessionLabel,
   tone,
 } from '@/lib/format';
-import type { CandleBar, PriceEvent, TickerDetail } from '@/lib/types';
+import type { CandleBar, CatalystKind, CatalystStatus, PriceEvent, TickerDetail } from '@/lib/types';
 import { ReportNoteView } from './report-note';
 import { useStream } from './use-stream';
 
@@ -29,6 +29,22 @@ const KIND: Record<string, string> = {
   limit: 'Limit',
   daily_move: 'Daily move',
   sudden_move: 'Sudden move',
+};
+
+const CATALYST_KIND: Record<CatalystKind, string> = {
+  filing: 'Filing',
+  legal: 'Legal',
+  regulatory: 'Regulatory',
+  product: 'Product',
+  customer: 'Customer',
+  guidance: 'Guidance',
+  other: 'Note',
+};
+
+const CATALYST_STATUS: Record<CatalystStatus, string> = {
+  upcoming: 'Upcoming',
+  happened: 'Happened',
+  missed: 'Missed',
 };
 
 export function TickerView({ symbol }: { symbol: string }) {
@@ -383,6 +399,47 @@ export function TickerView({ symbol }: { symbol: string }) {
 
         <aside className="stack-gap">
           <section className="panel panel-pad">
+            <h2 className="kicker">News brief</h2>
+            <p className="muted">
+              {detail.brief.briefedAt ? `Updated ${formatAgo(detail.brief.briefedAt)}` : 'Not briefed yet.'}
+            </p>
+            {detail.brief.items.length === 0 ? (
+              <p className="muted">Price-moving events show up here after a news brief.</p>
+            ) : (
+              <div className="date-list">
+                {detail.brief.items.map((item) => (
+                  <div key={item.id}>
+                    <div className="row-between">
+                      <strong>{item.title}</strong>
+                      {item.date ? <span className="num">{showDay(item.date)}</span> : null}
+                    </div>
+                    <div className="muted">
+                      {CATALYST_KIND[item.kind]} · {CATALYST_STATUS[item.status]}
+                      {item.timing ? ` · ${item.timing}` : ''}
+                      {item.impact === 'high' ? ' · High impact' : ''}
+                    </div>
+                    <p>{item.fact}</p>
+                    {item.scenarios.length > 0 ? (
+                      <div className="date-note">
+                        <span className="kicker note-label">What the results might do to the price</span>
+                        <ul className="scenario-list">
+                          {item.scenarios.map((scenario, index) => (
+                            <li key={`${scenario.result}-${index}`}>
+                              <strong>{endSentence(scenario.result)}</strong> {scenario.pricing}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                    <a href={item.url} target="_blank" rel="noreferrer">
+                      {item.source}
+                    </a>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+          <section className="panel panel-pad">
             <h2 className="kicker">Dates</h2>
             {detail.dates.length === 0 ? (
               <p className="muted">Earnings, the ex-dividend date, and the dividend pay date show up after a refresh.</p>
@@ -498,6 +555,10 @@ export function TickerView({ symbol }: { symbol: string }) {
       </div>
     </>
   );
+}
+
+function endSentence(text: string): string {
+  return /[.!?]$/.test(text) ? text : `${text}.`;
 }
 
 function showDay(date: string): string {

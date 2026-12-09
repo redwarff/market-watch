@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { Catalyst } from '@/lib/types';
+import { canonicalUrl, parseBrief, prepareBrief, selectTickerCatalysts, selectWatchCatalysts } from './brief';
+
+const today = '2026-12-09';
+
+function upcoming(overrides: Record<string, unknown> = {}) {
+  return {
+    symbol: 'nvda',
+    url: 'https://www.sec.gov/Archives/example',
+    title: '10-Q filing due',
+    kind: 'filing',
+    status: 'upcoming',
+    date: '2026-12-09',
+    source: 'SEC',
+    fact: 'The quarterly report is due today.',
+    impact: 'high',
+    scenarios: [
+      { result: 'Files clean', pricing: 'A small relief bid.' },
+      { result: 'Misses the deadline', pricing: 'Often gaps down.' },
+    ],
+    ...overrides,
+  };
+}
+
+function stored(overrides: Partial<Catalyst> = {}): Catalyst {
+  return {
+    id: '1',
+    tickerId: 't',
+    title: '10-Q filing due',
+    kind: 'filing',
+    status: 'upcoming',
+    date: '2026-12-09',
+    source: 'SEC',
+    url: 'https://www.sec.gov/Archives/example',
+    fact: 'The quarterly report is due today.',
+    impact: 'high',
+    scenarios: [],
+    briefedAt: 0,
+    ...overrides,
+  };
+}
+
+test('an upcoming item needs two results and a real date', () => {
+  assert.throws(() => parseBrief({ items: [upcoming({ scenarios: [{ result: 'Files clean', pricing: 'Relief.' }] })] }), /two to four/);
+  assert.throws(() => parseBrief({ items: [upcoming({ date: '2026-02-31' })] }), /YYYY-MM-DD/);
+  assert.throws(() => parseBrief({ items: [upcoming({ url: 'note://local' })] }), /http/);
+});
+
+test('tracking parameters do not create a second row', () => {
+  const payload = parseBrief({
+    items: [
+      upcoming({ fact: 'First read.', url: 'https://WWW.sec.gov/Archives/example/?utm_source=news' }),
+      upcoming({ fact: 'Updated read.', url: 'https://www.sec.gov/Archives/example' }),
+    ],
+  });
+  const prepared = prepareBrief(payload, ['NVDA']);
+  assert.equal(prepared.items.length, 1);
+  assert.equal(prepared.items[0].fact, 'Updated read.');
+  assert.equal(prepared.items[0].symbol, 'NVDA');
+  assert.equal(canonicalUrl('https://WWW.sec.gov/Archives/example/?utm_source=news'), 'https://www.sec.gov/Archives/example');
+});
+
+test('unknown symbols are skipped and a checked symbol is briefed with no new items', () => {
+  const payload = parseBrief({ checked: ['AAPL', 'NOPE'], items: [upcoming({ symbol: 'MSFT' })] });
+  const prepared = prepareBrief(payload, ['NVDA', 'AAPL']);
+  assert.deepEqual(prepared.items, []);
+  assert.deepEqual(prepared.briefed, ['AAPL']);
+  assert.deepEqual(prepared.skipped, ['MSFT', 'NOPE']);
+});
+
+test('a finished event can stand without scenarios', () => {
+  const payload = parseBrief({
+    items: [upcoming({ status: 'happened', scenarios: [], date: '2026-12-08' })],
+  });
+  assert.equal(payload.items[0].scenarios.length, 0);
+});
+
+test('the watch lists upcoming news, including an undated one, and a fresh report', () => {
+  const chips = selectWatchCatalysts(
+    [
+      stored({ id: 'due', date: today }),
+      stored({ id: 'later', title: 'Investor day', date: '2027-02-01' }),
+      stored({ id: 'open', title: 'NDA filing', date: '' }),
+      stored({ id: 'fresh', title: 'DOJ indictment', status: 'happened', date: '2026-12-08' }),
+      stored({ id: 'old', title: 'Old case', status: 'happened', date: '2026-11-01' }),
+      stored({ id: 'distant', title: 'Far conference', date: '2027-08-01' }),
+    ],
+    today,
+  );
+  assert.deepEqual(
+    chips.map((chip) => chip.text),
+    ['10-Q filing due today', 'Investor day Feb 1', 'NDA filing', 'DOJ indictment'],
+  );
+  assert.equal(chips[0].urgent, true);
+  assert.equal(chips[1].urgent, false);
+});
+
+test('the ticker keeps upcoming events ahead of older news', () => {
+  const items = selectTickerCatalysts(
+    [
+      stored({ id: 'old', title: 'Old case', status: 'happened', date: '2026-11-01' }),
+      stored({ id: 'later', title: 'Investor day', date: '2027-02-01' }),
+      stored({ id: 'due', date: today }),
+    ],
+    today,
+  );
+  assert.deepEqual(
+    items.map((item) => item.title),
+    ['10-Q filing due', 'Investor day', 'Old case'],
+  );
+  assert.equal(items[0].timing, 'Today');
+  assert.equal(items[1].timing, 'In 54 days');
+});

@@ -7,6 +7,7 @@ A private watchlist for US stocks and ETFs. It keeps a live price feed, cached c
 - Add, edit, and delete favorite tickers.
 - A watch page with today's price and move for every favorite.
 - A ticker page with a chart, company profile, ratios, annual financials, headlines, and Reddit posts.
+- An on-demand news brief: price-moving events and what each outcome tends to do to the price. Finnhub headlines stay separate.
 - Price limits that fire once when the price crosses them.
 - A daily move alert versus the previous close, and a sudden-move alert over a rolling window. Both default to 3% and can be changed globally or per ticker.
 - Alerts are sent to Telegram and stored on the ticker page.
@@ -39,6 +40,17 @@ The background worker starts on the first request and keeps running until you st
 | `COOKIE_SECURE` | Set to `1` when the site is served over HTTPS. |
 
 Finnhub's free plan covers live US quotes for up to 50 symbols. This app expects fewer than 25. Charts and annual statements come from Yahoo's public endpoints, are cached in SQLite, and are refreshed on a schedule. If Yahoo rate-limits the server, the last saved chart stays on screen.
+
+## News brief
+
+Ask in chat to run the news brief. The steps are in `prompts/news-brief.md`. It reads the watch list, searches for what changed since the last run and for dated events ahead, and writes `brief/news.json`.
+
+```powershell
+npm run brief -- context
+npm run brief -- ingest brief/news.json
+```
+
+That file is part of the repo. On startup the server copies it into the database when the contents have changed, including after a deploy. Commit and push it with the rest of the app. Upcoming items show on the watch row. The full note is on the ticker page.
 
 ## Alerts
 
