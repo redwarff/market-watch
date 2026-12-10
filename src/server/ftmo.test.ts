@@ -4,6 +4,7 @@ import {
   catalogFromApi,
   commissionPerLot,
   commissionRate,
+  annualSwapPercent,
   formatPerThousand,
   formatRate,
   matchFtmoCode,
@@ -79,6 +80,7 @@ test('point swaps are the nightly charge, scaled to the watch price', () => {
   assert.ok(rate);
   assert.ok(Math.abs(rate.perThousand - -0.2125) < 1e-9);
   assert.ok(Math.abs(rate.percent - -0.02125) < 1e-9);
+  assert.ok(Math.abs(annualSwapPercent(rate.percent) - -7.65) < 1e-9);
   assert.equal(swapRate(-14.81, spec({ code: 'META' }), null), null);
 });
 
@@ -88,6 +90,7 @@ test('a percentage swap is an annual rate divided by 360', () => {
   assert.ok(rate);
   assert.ok(Math.abs(rate.percent - -30 / 360) < 1e-12);
   assert.ok(Math.abs(rate.perThousand - (-30 / 100 / 360) * 1000) < 1e-12);
+  assert.ok(Math.abs(annualSwapPercent(rate.percent) - -30) < 1e-9);
   assert.equal(formatPerThousand(rate.perThousand), '−$0.83');
 });
 

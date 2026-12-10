@@ -128,6 +128,48 @@ test('a global brief lands on the headline release, not the core print', () => {
   assert.deepEqual(pairs, [{ eventId: 'cpi', briefId: 'g1' }]);
 });
 
+test('two releases on the same schedule page both stay', () => {
+  const payload = parseBrief({
+    items: [],
+    global: [
+      {
+        url: 'https://www.bls.gov/schedule/news_release/cpi.htm',
+        title: 'November CPI',
+        status: 'upcoming',
+        date: '2026-12-10',
+        match: 'CPI',
+        source: 'BLS',
+        fact: 'November prints December 10.',
+        impact: 'high',
+        scenarios: [
+          { result: 'Hot', pricing: 'Yields rise.' },
+          { result: 'Cool', pricing: 'Yields fall.' },
+        ],
+      },
+      {
+        url: 'https://www.bls.gov/schedule/news_release/cpi.htm',
+        title: 'December CPI',
+        status: 'upcoming',
+        date: '2027-01-13',
+        match: 'CPI',
+        source: 'BLS',
+        fact: 'December prints January 13.',
+        impact: 'high',
+        scenarios: [
+          { result: 'Hot', pricing: 'Yields rise.' },
+          { result: 'Cool', pricing: 'Yields fall.' },
+        ],
+      },
+    ],
+  });
+  const prepared = prepareBrief(payload, []);
+  assert.deepEqual(
+    prepared.global?.map((item) => item.title),
+    ['November CPI', 'December CPI'],
+  );
+  assert.equal(prepared.global?.[0].url, 'https://www.bls.gov/schedule/news_release/cpi.htm');
+});
+
 test('the ticker keeps upcoming events ahead of older news', () => {
   const items = selectTickerCatalysts(
     [

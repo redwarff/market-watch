@@ -341,6 +341,174 @@
           "pricing": "The first jump often fades. Rates care more about the core than the gasoline line, so a tame core can undo a hot headline within the session."
         }
       ]
+    },
+    {
+      "url": "https://www.bls.gov/news.release/ppi.htm",
+      "liveUrl": "https://www.bls.gov/news.release/ppi.htm",
+      "title": "November PPI",
+      "status": "upcoming",
+      "date": "2026-12-15",
+      "time": "8:30 a.m. ET",
+      "at": "08:30",
+      "match": "PPI",
+      "source": "BLS",
+      "fact": "BLS will publish the November producer price index on December 15 at 8:30 a.m. Eastern. October final demand rose 0.3 percent, and the index less foods, energy, and trade services rose 0.5 percent. Final demand was up 6.5 percent over the year, the largest 12-month rise since November 2022.",
+      "impact": "high",
+      "symbols": ["GC=F", "BTC-USD", "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOG", "META", "AMD"],
+      "scenarios": [
+        {
+          "result": "Hotter than October's 0.3 percent, and the index less food, energy, and trade is hot too",
+          "pricing": "Pipeline prices feed the next CPI and PCE prints. Yields and the dollar usually firm, and gold, bitcoin, and the growth names stay heavy."
+        },
+        {
+          "result": "Cooler than October, especially the index less food, energy, and trade",
+          "pricing": "The market can treat the Fed's 4.6 percent 2027 median as too high. Yields ease, and gold, bitcoin, and the growth names bounce."
+        },
+        {
+          "result": "The headline is hot only because of goods, while services cool",
+          "pricing": "The first move often fades. Rates care more about the broader index than one goods line, so a tame services print can undo a hot headline."
+        }
+      ]
+    },
+    {
+      "url": "https://www.census.gov/retail/marts/www/marts_current.pdf",
+      "liveUrl": "https://www.census.gov/retail/sales.html",
+      "title": "November retail sales",
+      "status": "upcoming",
+      "date": "2026-12-16",
+      "time": "8:30 a.m. ET",
+      "at": "08:30",
+      "match": "Retail Sales",
+      "source": "Census Bureau",
+      "fact": "The Census Bureau will publish advance retail sales for November on December 16 at 8:30 a.m. Eastern. October sales were $748.2 billion, up 0.2 percent from September. That monthly change was inside a range that includes zero. Sales were up 6.8 percent from October 2025.",
+      "impact": "high",
+      "symbols": ["AMZN", "AAPL", "TSLA", "GOOG", "META", "NVDA", "MSFT", "AMD", "GC=F", "BTC-USD"],
+      "scenarios": [
+        {
+          "result": "A clear rise, unlike October's 0.2 percent that included zero",
+          "pricing": "Spending holds up after the rate hike. Yields can firm, and the consumer names, especially Amazon, usually catch a bid. A hot print also keeps pressure on gold and bitcoin."
+        },
+        {
+          "result": "Sales fall from October",
+          "pricing": "The growth scare usually wins the morning. Yields ease, Amazon and the other consumer names fall, and gold can catch a bid if the drop looks broad."
+        },
+        {
+          "result": "The gain is only autos or gasoline",
+          "pricing": "The headline bounce often fades once the core retail lines are flat. Amazon and the ad-driven names care more about those lines than the pump price."
+        }
+      ]
+    },
+    {
+      "url": "https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026",
+      "liveUrl": "https://www.bea.gov/news/schedule",
+      "title": "November PCE",
+      "status": "upcoming",
+      "date": "2026-12-23",
+      "time": "8:30 a.m. ET",
+      "at": "08:30",
+      "match": "PCE",
+      "source": "BEA",
+      "fact": "BEA will publish November personal income and outlays on December 23 at 8:30 a.m. Eastern, the same morning as the third estimate of third-quarter GDP. In October the PCE price index rose 0.3 percent on the month and 3.8 percent on the year. Excluding food and energy it also rose 0.3 percent on the month and 3.3 percent on the year.",
+      "impact": "high",
+      "symbols": ["GC=F", "BTC-USD", "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOG", "META", "AMD"],
+      "scenarios": [
+        {
+          "result": "Hotter than October's 0.3 percent, and the core is hot too",
+          "pricing": "This is the inflation gauge the Fed quotes. Yields and the dollar usually extend, and gold, bitcoin, and the growth names fall."
+        },
+        {
+          "result": "Cooler than October, especially the core",
+          "pricing": "The market can price fewer 2027 hikes than the new dots. Yields ease, and gold, bitcoin, and the growth names bounce."
+        },
+        {
+          "result": "The headline is hot only because of energy",
+          "pricing": "The first jump often fades. A tame core matters more for the next Fed meeting than the energy line."
+        }
+      ]
+    },
+    {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "liveUrl": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "title": "December FOMC minutes",
+      "status": "upcoming",
+      "date": "2026-12-30",
+      "time": "2:00 p.m. ET",
+      "at": "14:00",
+      "match": "FOMC Minutes",
+      "source": "Federal Reserve",
+      "fact": "The Fed says minutes of a scheduled meeting are released three weeks after the policy decision. For the December 8–9 meeting that is December 30. The minutes for that meeting are not posted yet.",
+      "impact": "med",
+      "symbols": ["GC=F", "BTC-USD", "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOG", "META", "AMD"],
+      "scenarios": [
+        {
+          "result": "The minutes back the 4.6 percent 2027 median as the path",
+          "pricing": "Yields and the dollar firm again. Gold and bitcoin stay heavy, and the growth names give back any bounce since the decision."
+        },
+        {
+          "result": "The minutes show the hike was a close call, or the last one",
+          "pricing": "Yields give back. Gold, bitcoin, and the growth names bounce, because the dots look less like a promise."
+        },
+        {
+          "result": "The minutes add nothing beyond the statement and the projections",
+          "pricing": "The session usually fades back to wherever rates were before 2 p.m. Eastern. There is little left to reprice."
+        }
+      ]
+    },
+    {
+      "url": "https://www.bls.gov/news.release/empsit.htm",
+      "liveUrl": "https://www.bls.gov/news.release/empsit.htm",
+      "title": "December jobs report",
+      "status": "upcoming",
+      "date": "2027-01-08",
+      "time": "8:30 a.m. ET",
+      "at": "08:30",
+      "match": "Nonfarm Payrolls",
+      "source": "BLS",
+      "fact": "BLS will publish the December employment situation on January 8, 2027, at 8:30 a.m. Eastern. November payrolls were essentially unchanged, down 6,000, and the unemployment rate was 4.0 percent. Revisions cut September and October by a combined 78,000. The December release also brings the annual revision to the seasonally adjusted household survey.",
+      "impact": "high",
+      "symbols": ["GC=F", "BTC-USD", "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOG", "META", "AMD"],
+      "scenarios": [
+        {
+          "result": "Payrolls rebound and unemployment stays near 4.0 percent",
+          "pricing": "A firmer labor market supports the higher 2027 dots. Yields and the dollar usually rise, and gold, bitcoin, and the growth names fall."
+        },
+        {
+          "result": "Another flat or negative month, and unemployment rises",
+          "pricing": "The growth scare usually leads. Yields fall. Gold can rise. The growth names often fall anyway, because weaker demand matters more to them than the easier-rate hope."
+        },
+        {
+          "result": "Payrolls are weak but unemployment holds, and the revisions are small",
+          "pricing": "The first drop in yields often fades. One soft month after a flat November is not a new trend until the unemployment rate confirms it."
+        }
+      ]
+    },
+    {
+      "url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+      "liveUrl": "https://www.bls.gov/news.release/cpi.htm",
+      "title": "December CPI",
+      "status": "upcoming",
+      "date": "2027-01-13",
+      "time": "8:30 a.m. ET",
+      "at": "08:30",
+      "match": "CPI",
+      "source": "BLS",
+      "fact": "BLS lists the December CPI for January 13, 2027, at 8:30 a.m. Eastern. It is not out. November is a separate release on December 10. Until that page updates, the latest print it shows is October, up 0.4 percent with the core up 0.3 percent.",
+      "impact": "high",
+      "symbols": ["GC=F", "BTC-USD", "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOG", "META", "AMD"],
+      "scenarios": [
+        {
+          "result": "Hotter than the prior month, and the core is hot too",
+          "pricing": "Yields and the dollar usually rise. Gold and bitcoin fall, and the growth names fall with them."
+        },
+        {
+          "result": "Cooler than the prior month, especially the core",
+          "pricing": "The market can price fewer 2027 hikes than the December dots. Yields ease, and gold, bitcoin, and the growth names bounce."
+        },
+        {
+          "result": "The headline is hot only because of energy",
+          "pricing": "The first jump often fades. A tame core matters more for rates than the gasoline line."
+        }
+      ]
     }
   ]
 }

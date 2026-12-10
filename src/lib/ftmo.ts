@@ -198,6 +198,7 @@ export function commissionPerLot(
 /**
  * One night of swap, as a percent of notional and as dollars per $1,000.
  * Points are the nightly charge (point size × contract size). A percentage is an annual rate / 360.
+ * The board shows {@link annualSwapPercent} instead of the dollar figure.
  */
 export function swapRate(
   raw: number,
@@ -213,6 +214,11 @@ export function swapRate(
   const dollars = raw * 10 ** -spec.digits * spec.contractSize;
   const notional = price * spec.contractSize;
   return { percent: (dollars / notional) * 100, perThousand: (dollars / notional) * 1000 };
+}
+
+/** Annual swap percent on FTMO’s 360-day year, so a point swap compares with a percentage quote. */
+export function annualSwapPercent(nightlyPercent: number): number {
+  return nightlyPercent * SWAP_YEAR_DAYS;
 }
 
 type PragueStamp = { weekday: number; minutes: number; dayKey: string };

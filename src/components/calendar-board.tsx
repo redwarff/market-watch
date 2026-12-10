@@ -166,8 +166,8 @@ function EventRow({ event, open, onToggle }: { event: MacroEvent; open: boolean;
       <button className="event-row" type="button" aria-expanded={open} onClick={onToggle}>
         <div className="event-main">
           <div className="num">
-            {brief?.time || new Date(event.scheduledAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
-            <div className="muted">{event.news ? 'Eastern' : formatEtClock(event.scheduledAt)}</div>
+            {new Date(event.scheduledAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+            <div className="muted">{formatEtClock(event.scheduledAt)}</div>
           </div>
           <div>
             <div>

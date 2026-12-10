@@ -208,18 +208,20 @@ export function prepareBrief(payload: BriefPayload, knownSymbols: Iterable<strin
 function prepareGlobal(items: NonNullable<BriefPayload['global']>): PreparedGlobal[] {
   const byKey = new Map<string, PreparedGlobal>();
   for (const item of items) {
-    const externalId = canonicalUrl(item.url);
+    const url = canonicalUrl(item.url);
+    const date = item.date;
+    const match = item.match ?? '';
     const symbols = [...new Set((item.symbols ?? []).map((symbol) => cleanSymbol(symbol)))];
-    byKey.set(externalId, {
-      externalId,
+    byKey.set(`${url}\n${date}\n${match}`, {
+      externalId: `${url}\n${date}\n${match}`,
       title: item.title,
       status: item.status,
-      date: item.date,
+      date,
       time: item.time ?? '',
       at: item.at ?? '',
-      match: item.match ?? '',
+      match,
       source: item.source,
-      url: externalId,
+      url,
       liveUrl: item.liveUrl ? canonicalUrl(item.liveUrl) : '',
       fact: item.fact,
       impact: item.impact,

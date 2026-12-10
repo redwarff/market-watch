@@ -2,7 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
-import { TRIPLE_SWAP_DAY, formatPerThousand, formatPoints, formatRate, type FtmoPayload, type FtmoRow } from '@/lib/ftmo';
+import {
+  TRIPLE_SWAP_DAY,
+  annualSwapPercent,
+  formatPerThousand,
+  formatPoints,
+  formatRate,
+  type FtmoPayload,
+  type FtmoRow,
+} from '@/lib/ftmo';
 import { formatAgo, formatPrice } from '@/lib/format';
 import { InfoTip } from './info-tip';
 
@@ -10,28 +18,32 @@ const COMMISSION_TIP =
   'Round trip, as FTMO lists it on the symbols page. Half is charged when the trade opens and half when it closes. Dollars are per $1,000 of position.';
 
 const SWAP_TIP =
-  'One night, per $1,000 of position, using the latest watch price. Point swaps are FTMO’s nightly quote. A percentage swap is an annual rate divided by 360, which is how the platform applies it. Wednesday night is charged three times.';
+  'Annual rate, so names compare. Point swaps are FTMO’s nightly quote, turned into a percent of the position with the latest watch price, then multiplied by 360. A percentage swap is already that annual rate; the platform charges it divided by 360 each night. Wednesday night is charged three times.';
 
 const HOURS_TIP =
   'This week’s sessions from FTMO, shown in Czech time. On a Standard account or an Instant account, close before any break longer than 2 hours. Challenge, Verification, and Swing accounts may hold through it.';
 
-function money(rate: { percent: number; perThousand: number } | null, raw: number | null, swapType: string | null): string {
-  if (rate) return `${formatRate(rate.percent)} · ${formatPerThousand(rate.perThousand)} / $1,000`;
+function money(rate: { percent: number } | null, raw: number | null, swapType: string | null): string {
+  if (rate) return `${formatRate(annualSwapPercent(rate.percent))} a year`;
   if (raw == null) return '—';
   if (swapType === 'percentage') return `${formatPoints(raw)}% a year`;
   return `${formatPoints(raw)} points`;
 }
 
-function triple(rate: { perThousand: number } | null, raw: number | null, swapType: string | null): string {
-  if (rate) return `${TRIPLE_SWAP_DAY} ×3 · ${formatPerThousand(rate.perThousand * 3)} / $1,000`;
+function night(rate: { percent: number } | null): string | null {
+  if (!rate) return null;
+  return `${formatRate(rate.percent)} a night`;
+}
+
+function triple(rate: { percent: number } | null, raw: number | null, swapType: string | null): string {
+  if (rate) return `${TRIPLE_SWAP_DAY} ×3 · ${formatRate(rate.percent * 3)}`;
   if (raw == null) return TRIPLE_SWAP_DAY;
   if (swapType === 'percentage') return `${TRIPLE_SWAP_DAY} ×3 · ${formatPoints(raw)}% a year`;
   return `${TRIPLE_SWAP_DAY} ×3 · ${formatPoints(raw * 3)} points`;
 }
 
 function rawSwap(raw: number | null, swapType: string | null): string | null {
-  if (raw == null || !swapType) return null;
-  if (swapType === 'percentage') return `FTMO ${formatPoints(raw)}% a year`;
+  if (raw == null || swapType !== 'points') return null;
   return `FTMO ${formatPoints(raw)} points`;
 }
 
@@ -74,12 +86,14 @@ function Facts({ row }: { row: FtmoRow }) {
       <span className="k">Swap long</span>
       <span>
         {money(row.swapLong, row.swapLongRaw, row.swapType)}
+        {night(row.swapLong) ? <span className="ftmo-sub">{night(row.swapLong)}</span> : null}
         <span className="ftmo-sub">{triple(row.swapLong, row.swapLongRaw, row.swapType)}</span>
         {rawSwap(row.swapLongRaw, row.swapType) ? <span className="ftmo-sub">{rawSwap(row.swapLongRaw, row.swapType)}</span> : null}
       </span>
       <span className="k">Swap short</span>
       <span>
         {money(row.swapShort, row.swapShortRaw, row.swapType)}
+        {night(row.swapShort) ? <span className="ftmo-sub">{night(row.swapShort)}</span> : null}
         <span className="ftmo-sub">{triple(row.swapShort, row.swapShortRaw, row.swapType)}</span>
         {rawSwap(row.swapShortRaw, row.swapType) ? <span className="ftmo-sub">{rawSwap(row.swapShortRaw, row.swapType)}</span> : null}
       </span>
@@ -124,8 +138,8 @@ export function FtmoBoard() {
         <div>
           <h1 style={{ margin: 0, fontSize: '1.35rem' }}>FTMO</h1>
           <p className="ftmo-lead">
-            The watch list, on the FTMO CFD each name actually trades. Hours are Czech time. Commission and swap are a
-            percent of the position and dollars per $1,000. Swap per $1,000 uses the latest watch price.
+            The watch list, on the FTMO CFD each name actually trades. Hours are Czech time. Commission is a percent of
+            the position and dollars per $1,000. Swap is an annual percent. Point swaps use the latest watch price.
             {payload?.updatedAt ? ` Specs ${formatAgo(payload.updatedAt)}.` : ''}
           </p>
         </div>
@@ -250,9 +264,11 @@ export function FtmoBoard() {
           <p className="ftmo-lead" style={{ marginTop: '0.9rem' }}>
             Hours are this week’s FTMO sessions in Czech time. A Standard or Instant account has to be flat before a
             break longer than 2 hours. Challenge, Verification, and Swing accounts can hold through it. Commission is
-            the round trip FTMO lists, split half on open and half on close. Point swaps are the nightly charge.
-            Bitcoin’s swap is an annual rate divided by 360. Wednesday night is charged three times. FTMO’s feed does
-            not include that weekday, so the triple day follows their own swap note. Spreads are variable and are not
+            the round trip FTMO lists, split half on open and half on close. Swap is an annual percent. Point swaps are
+            FTMO’s nightly charge, scaled to the watch price and multiplied by 360. A percentage swap is the annual
+            rate FTMO quotes, charged as that rate divided by 360 each night. Wednesday night is charged three times.
+            FTMO’s feed does not include that weekday, so the triple day follows their own swap note. Spreads are
+            variable and are not
             published. Holiday hours and maintenance can differ from the week shown here.
           </p>
         </>
@@ -266,13 +282,14 @@ function SwapCell({
   raw,
   swapType,
 }: {
-  rate: { percent: number; perThousand: number } | null;
+  rate: { percent: number } | null;
   raw: number | null;
   swapType: string | null;
 }) {
   return (
     <>
       <span className="num">{money(rate, raw, swapType)}</span>
+      {night(rate) ? <span className="ftmo-sub">{night(rate)}</span> : null}
       <span className="ftmo-sub">{triple(rate, raw, swapType)}</span>
       {rawSwap(raw, swapType) ? <span className="ftmo-sub">{rawSwap(raw, swapType)}</span> : null}
     </>
