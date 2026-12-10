@@ -23,6 +23,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/" className={path === '/' ? 'active' : ''}>
             Watch
           </Link>
+          <Link href="/news" className={path.startsWith('/news') ? 'active' : ''}>
+            News
+          </Link>
           <Link href="/ftmo" className={path.startsWith('/ftmo') ? 'active' : ''}>
             FTMO
           </Link>

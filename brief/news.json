@@ -1,4 +1,22 @@
 {
+  "session": {
+    "date": "2026-12-10",
+    "read": "Stocks are repricing a higher rate path and the Nvidia investigation together. Wednesday's hike left the median funds rate at 4.6 percent at the end of 2027, and Thursday's CPI fell 0.1 percent only because gasoline dropped 8.6 percent. The year rate is still 3.7 percent and the core is 2.9 percent. Nvidia's 10-Q says disclosure controls were not effective and the board investigation is open, and the chief executive is listed for a closed House hearing at 2:00 p.m. Eastern. A tame core on the December 15 PPI, or a hearing that adds no public finding, is what would knock this read over.",
+    "paths": [
+      {
+        "result": "The market keeps a January hike and the hearing adds nothing public",
+        "pricing": "Yields and the dollar stay bid. Gold, bitcoin, and the growth names stay heavy. Nvidia trades the open investigation rather than a new headline."
+      },
+      {
+        "result": "Hike odds ease after the gasoline drop and the hearing stays quiet",
+        "pricing": "Yields give back. Gold, bitcoin, and the growth names bounce. Nvidia can bounce with them if the 10-Q is treated as already known."
+      },
+      {
+        "result": "The hearing produces a public account that conflicts with the 10-Q",
+        "pricing": "Nvidia gaps, and AMD tends to follow. The rest of the watch list still trades the rate path."
+      }
+    ]
+  },
   "checked": [
     "META",
     "AMZN",

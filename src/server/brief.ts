@@ -8,6 +8,7 @@ import type {
   CatalystStatus,
   CatalystView,
   CompanyDateView,
+  SessionRead,
   TickerAgendaItem,
   WatchDate,
 } from '@/lib/types';
@@ -18,6 +19,8 @@ const AHEAD_DAYS = 120;
 const FRESH_DAYS = 2;
 const HISTORY_DAYS = 120;
 const WATCH_CAP = 4;
+const SESSION_AHEAD_DAYS = 7;
+const SESSION_FRESH_SESSIONS = 3;
 
 const scenarioSchema = z.object({
   result: z.string().trim().min(1, 'Each result needs a name.').max(160),
@@ -113,10 +116,23 @@ const globalSchema = z
     }
   });
 
+const sessionSchema = z
+  .object({
+    date: z.string().trim(),
+    read: z.string().trim().min(1, 'The session read needs a paragraph.').max(1200),
+    paths: z.array(scenarioSchema).min(2, 'The session read needs two to four paths.').max(4),
+  })
+  .superRefine((item, ctx) => {
+    if (!isDay(item.date)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'The session date must be YYYY-MM-DD.', path: ['date'] });
+    }
+  });
+
 const briefSchema = z.object({
   checked: z.array(z.string().trim().min(1).max(15)).max(100).optional(),
   items: z.array(itemSchema).max(200),
   global: z.array(globalSchema).max(80).optional(),
+  session: sessionSchema.nullable().optional(),
 });
 
 export type BriefPayload = z.infer<typeof briefSchema>;
@@ -185,6 +201,7 @@ export function prepareBrief(payload: BriefPayload, knownSymbols: Iterable<strin
   briefed: string[];
   skipped: string[];
   global: PreparedGlobal[] | null;
+  session: SessionRead | null | undefined;
 } {
   const known = new Set([...knownSymbols].map((symbol) => cleanSymbol(symbol)));
   const skipped = new Set<string>();
@@ -224,6 +241,7 @@ export function prepareBrief(payload: BriefPayload, knownSymbols: Iterable<strin
     briefed: [...briefed].sort(),
     skipped: [...skipped].sort(),
     global: payload.global == null ? null : prepareGlobal(payload.global),
+    session: payload.session === undefined ? undefined : payload.session,
   };
 }
 
@@ -363,6 +381,68 @@ export function selectTickerCatalysts(items: Catalyst[], today: string): Catalys
     .sort((a, b) => compareCatalysts(a, b, today))
     .slice(0, 30)
     .map((item) => toView(item, today));
+}
+
+export type SessionCatalyst = CatalystView & { symbol: string };
+
+/** Items that still matter for the session: today, a high-impact date within a week, or a high-impact open story from the last three sessions. */
+export function selectSessionCatalysts(items: (Catalyst & { symbol: string })[], today: string): SessionCatalyst[] {
+  const fresh = recentSessions(today, SESSION_FRESH_SESSIONS);
+  return items
+    .filter((item) => sessionItem(item, today, fresh))
+    .sort((a, b) => sessionRank(a, today, fresh) - sessionRank(b, today, fresh) || a.symbol.localeCompare(b.symbol) || a.title.localeCompare(b.title))
+    .map((item) => ({ ...toView(item, today), symbol: item.symbol }));
+}
+
+/** The symbol most likely to move the open: a high-impact item today, then the nearest high-impact date. */
+export function selectSessionLead(items: SessionCatalyst[], today: string): SessionCatalyst | null {
+  return (
+    items.find((item) => item.date === today && item.status === 'upcoming' && item.impact === 'high') ??
+    items.find((item) => item.date === today && item.impact === 'high') ??
+    items.find((item) => item.status === 'upcoming' && item.impact === 'high') ??
+    items[0] ??
+    null
+  );
+}
+
+function sessionItem(item: Catalyst, today: string, fresh: Set<string>): boolean {
+  if (!item.date) return false;
+  const days = daysUntil(item.date, today);
+  if (days === 0) return true;
+  if (item.status === 'upcoming' && item.impact === 'high' && days > 0 && days <= SESSION_AHEAD_DAYS) return true;
+  const open = item.status === 'happened' || item.status === 'missed';
+  return open && item.impact === 'high' && item.scenarios.length > 0 && fresh.has(item.date);
+}
+
+function sessionRank(item: Catalyst, today: string, fresh: Set<string>): number {
+  const days = daysUntil(item.date, today);
+  if (days === 0) return item.status === 'upcoming' ? 0 : 1;
+  if (item.status !== 'upcoming' && fresh.has(item.date)) return 2_000 - days;
+  return 3_000 + days;
+}
+
+function recentSessions(today: string, count: number): Set<string> {
+  const days = new Set<string>();
+  let cursor = today;
+  let guard = 0;
+  while (days.size < count && guard < 21) {
+    if (isWeekday(cursor)) days.add(cursor);
+    cursor = shiftDay(cursor, -1);
+    guard += 1;
+  }
+  return days;
+}
+
+function isWeekday(day: string): boolean {
+  const date = new Date(`${day}T12:00:00Z`);
+  const dow = date.getUTCDay();
+  return dow !== 0 && dow !== 6;
+}
+
+function shiftDay(day: string, delta: number): string {
+  const date = new Date(`${day}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + delta);
+  return date.toISOString().slice(0, 10);
 }
 
 /** Upcoming brief items, plus reports from the last two days, for the watch-list dates. */

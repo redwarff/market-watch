@@ -2,11 +2,12 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { repo } from '@/db';
-import type { CatalystWrite, GlobalBriefWrite } from '@/lib/types';
+import type { CatalystWrite, GlobalBriefWrite, SessionRead } from '@/lib/types';
 import { parseBrief, prepareBrief } from '@/server/brief';
 import { etDayKey } from '@/server/time';
 
 const BRIEF_SYNC_KEY = 'brief.sync';
+const BRIEF_SESSION_KEY = 'brief.session';
 
 /** Load brief/news.json when its contents changed. A repeat start with the same file does nothing. */
 export function syncBriefFile(root = process.cwd()) {
@@ -30,6 +31,7 @@ export type ApplyResult = {
   briefed: string[];
   skipped: string[];
   global: number | null;
+  session: string | null | undefined;
 };
 
 export function applyBrief(payload: unknown, now = Date.now()): ApplyResult {
@@ -57,6 +59,9 @@ export function applyBrief(payload: unknown, now = Date.now()): ApplyResult {
     prepared.briefed.map((symbol) => ids.get(symbol) as string),
     now,
   );
+  if (prepared.session !== undefined) {
+    repo.setSettings({ [BRIEF_SESSION_KEY]: prepared.session ? JSON.stringify(prepared.session) : '' });
+  }
   if (prepared.global) {
     const globalItems: (GlobalBriefWrite & { externalId: string })[] = prepared.global.map((item) => ({
       externalId: item.externalId,
@@ -89,7 +94,19 @@ export function applyBrief(payload: unknown, now = Date.now()): ApplyResult {
     briefed: prepared.briefed,
     skipped: prepared.skipped,
     global: prepared.global ? prepared.global.length : null,
+    session: prepared.session === undefined ? undefined : prepared.session?.date ?? null,
   };
+}
+
+export function readStoredSession(): SessionRead | null {
+  const raw = repo.getSetting(BRIEF_SESSION_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = parseBrief({ items: [], session: JSON.parse(raw) as unknown });
+    return parsed.session ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function buildBriefContext() {
@@ -98,6 +115,7 @@ export function buildBriefContext() {
   const dates = repo.listCompanyDates();
   return {
     today: etDayKey(),
+    session: readStoredSession(),
     symbols: repo.listTickers().map((ticker) => ({
       symbol: ticker.symbol,
       name: ticker.name,

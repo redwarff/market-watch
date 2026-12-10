@@ -6,15 +6,15 @@ Do the steps in order. Do not invent dates, filings, cases, or price reactions. 
 
 ## Steps
 
-1. Run `npm run brief -- context` from the repo root. Read the JSON. `today` is the New York session date. `briefedAt` is the last time that symbol was checked, in milliseconds, or null. `dates` are earnings and dividends already stored. `catalysts` are events already stored.
+1. Run `npm run brief -- context` from the repo root. Read the JSON. `today` is the New York session date. `briefedAt` is the last time that symbol was checked, in milliseconds, or null. `dates` are earnings and dividends already stored. `catalysts` are events already stored. `session` is the read currently on the News page, or null.
 2. For each symbol, search the web.
    - Happened: price-moving facts since `briefedAt`. If `briefedAt` is null, use the last 14 days.
    - Upcoming: dated events that can reprice the stock, near or far. Include a filing deadline, a decision, a product date, or a guidance event. Skip routine appearances.
    - Earnings and dividends already in `dates` stay on that row. When the next report can move the stock, send a brief with the same `date` and `match` of `Earnings`, `Ex-dividend`, or `Dividend`. That replaces the generic note. Do not add a second copy of the same event. A routine dividend with no new fact can be left alone.
    - Skip recaps, "stock rises" stories, and anything whose only source is a rumor or a social post.
 3. Also search for global news that can move markets: the Fed, inflation, jobs, and anything else dated and material. Recent means the last 14 days. Upcoming means the high-impact releases already on the economics calendar, through the last date that feed lists, plus any other real date further out. Skip routine weekly jobless claims unless the level itself has become the story.
-4. Write `brief/news.json`, including a `global` array. Then run `npm run brief -- ingest brief/news.json`. The server also loads that file on startup when it has changed, which is how a deploy updates production.
-5. Tell the user what was stored. For symbols: what is new, what is upcoming, and the branches that matter for the price. For global items: the fact, the live results page, and how each outcome tends to move markets and which watch symbols feel it. Link the source. If a symbol had nothing new, say so.
+4. Write `brief/news.json`, including a `global` array and a `session` read. Then run `npm run brief -- ingest brief/news.json`. The server also loads that file on startup when it has changed, which is how a deploy updates production.
+5. Tell the user what was stored. For symbols: what is new, what is upcoming, and the branches that matter for the price. For global items: the fact, the live results page, and how each outcome tends to move markets and which watch symbols feel it. Link the source. If a symbol had nothing new, say so. Close with the session read: the tape, and the paths.
 
 ## What to keep
 
@@ -74,6 +74,29 @@ This is the shape only. Do not write this example into the file.
 `status` is `upcoming`, `happened`, or `missed`.
 
 `title` is a short label, 60 characters or fewer. It is what shows on the watch row.
+
+## Session
+
+`session` is the read at the top of the News page. Send it on every run. `date` is `today` from the context. `read` is two or three sentences: what the tape is doing, why, and what would knock the read over. Use only facts already in this file. `paths` are two to four ways the session can play out. Each `result` is an outcome. Each `pricing` says what that usually does to rates, the dollar, and the watch symbols that feel it. No price targets.
+
+```json
+{
+  "session": {
+    "date": "2026-12-10",
+    "read": "Two or three sentences tied to the items in this file.",
+    "paths": [
+      {
+        "result": "One way the session can go",
+        "pricing": "What that usually does to rates, the dollar, and the symbols that feel it."
+      },
+      {
+        "result": "Another way",
+        "pricing": "The other branch."
+      }
+    ]
+  }
+}
+```
 
 ## Global
 

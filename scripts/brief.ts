@@ -18,6 +18,7 @@ if (command === 'context') {
     const result = applyBrief(payload);
     const briefed = result.briefed.length ? result.briefed.join(', ') : 'none';
     console.log(`Stored ${result.upserted}. Briefed ${briefed}.`);
+    if (result.session) console.log(`Session ${result.session}.`);
     if (result.skipped.length) console.log(`Skipped ${result.skipped.join(', ')}.`);
     if (result.upserted === 0 && result.briefed.length === 0 && result.skipped.length > 0) process.exit(1);
   } catch (error) {

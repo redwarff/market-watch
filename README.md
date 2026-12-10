@@ -50,7 +50,7 @@ npm run brief -- context
 npm run brief -- ingest brief/news.json
 ```
 
-That file is part of the repo. On startup the server copies it into the database when the contents have changed, including after a deploy. Commit and push it with the rest of the app. On a ticker, earnings, dividends, and the news brief are one list. A brief for an earnings or dividend date replaces the generic note. Global events show on the calendar, on the matching release when there is one. Briefs can include extra links, such as the live result, a statement comparison, or FedWatch. Today stays open. Earlier days are collapsed.
+That file is part of the repo. On startup the server copies it into the database when the contents have changed, including after a deploy. Commit and push it with the rest of the app. The News page uses it: today's high-impact releases, the watch-list items that still matter for the session, and a short read of how the session can play out. On a ticker, earnings, dividends, and the news brief are one list. A brief for an earnings or dividend date replaces the generic note. Global events show on the calendar, on the matching release when there is one. Briefs can include extra links, such as the live result, a statement comparison, or FedWatch. Today stays open. Earlier days are collapsed.
 
 ## Alerts
 

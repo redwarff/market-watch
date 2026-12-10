@@ -317,6 +317,12 @@ export type GlobalBrief = {
 
 export type GlobalBriefWrite = Omit<GlobalBrief, 'id'>;
 
+export type SessionRead = {
+  date: string;
+  read: string;
+  paths: CatalystScenario[];
+};
+
 export type CompanyDateKind = 'earnings' | 'ex_dividend' | 'dividend';
 
 export type CompanyDate = {

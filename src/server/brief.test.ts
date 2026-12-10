@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Catalyst } from '@/lib/types';
-import { canonicalUrl, composeTickerAgenda, pairGlobalBriefs, pairSymbolBriefs, parseBrief, prepareBrief, selectTickerCatalysts, selectWatchCatalysts } from './brief';
+import { canonicalUrl, composeTickerAgenda, pairGlobalBriefs, pairSymbolBriefs, parseBrief, prepareBrief, selectSessionCatalysts, selectSessionLead, selectTickerCatalysts, selectWatchCatalysts } from './brief';
 
 const today = '2026-12-09';
 
@@ -255,3 +255,102 @@ test('the ticker keeps upcoming events ahead of older news', () => {
   assert.equal(items[0].timing, 'Today');
   assert.equal(items[1].timing, 'In 54 days');
 });
+
+test('the session sheet keeps today, the next week, and open stories from the last three sessions', () => {
+  const day = '2026-12-10';
+  const items = selectSessionCatalysts(
+    [
+      named({ id: 'today-med', title: 'Court ruling', impact: 'med', status: 'happened', date: day }),
+      named({
+        id: 'soon',
+        title: 'Results',
+        status: 'upcoming',
+        impact: 'high',
+        date: '2026-12-14',
+        scenarios: [
+          { result: 'Beat', pricing: 'Up.' },
+          { result: 'Miss', pricing: 'Down.' },
+        ],
+      }),
+      named({ id: 'far', title: 'Far day', status: 'upcoming', impact: 'high', date: '2026-12-20' }),
+      named({
+        id: 'tue',
+        title: 'Filing',
+        status: 'happened',
+        impact: 'high',
+        date: '2026-12-08',
+        scenarios: [{ result: 'Stands', pricing: 'Relief.' }],
+      }),
+      named({
+        id: 'mon',
+        title: 'Old hike',
+        status: 'happened',
+        impact: 'high',
+        date: '2026-12-07',
+        scenarios: [{ result: 'Sticks', pricing: 'Heavy.' }],
+      }),
+      named({ id: 'closed', title: 'Closed story', status: 'happened', impact: 'high', date: '2026-12-09', scenarios: [] }),
+      named({ id: 'med-old', title: 'Small probe', status: 'happened', impact: 'med', date: '2026-12-09' }),
+      named({ id: 'open', title: 'Cybercab', status: 'upcoming', impact: 'high', date: '', symbol: 'TSLA' }),
+    ],
+    day,
+  );
+  assert.deepEqual(
+    items.map((item) => item.title),
+    ['Court ruling', 'Filing', 'Results'],
+  );
+  assert.equal(selectSessionLead(items, day)?.title, 'Results');
+});
+
+test('the lead is the high-impact item still ahead today', () => {
+  const day = '2026-12-10';
+  const items = selectSessionCatalysts(
+    [
+      named({
+        id: 'hear',
+        title: 'Hearing',
+        status: 'upcoming',
+        impact: 'high',
+        date: day,
+        scenarios: [
+          { result: 'Quiet', pricing: 'Fades.' },
+          { result: 'News', pricing: 'Gaps.' },
+        ],
+      }),
+      named({
+        id: 'file',
+        title: 'Filing',
+        status: 'happened',
+        impact: 'high',
+        date: '2026-12-09',
+        scenarios: [{ result: 'Stands', pricing: 'Relief.' }],
+      }),
+    ],
+    day,
+  );
+  assert.equal(selectSessionLead(items, day)?.title, 'Hearing');
+});
+
+test('a session read is kept and a missing one is left alone', () => {
+  const prepared = prepareBrief(
+    parseBrief({
+      items: [],
+      session: {
+        date: '2026-12-10',
+        read: 'The tape is heavy.',
+        paths: [
+          { result: 'It stays heavy', pricing: 'Growth names stay offered.' },
+          { result: 'It fades', pricing: 'Growth names bounce.' },
+        ],
+      },
+    }),
+    [],
+  );
+  assert.equal(prepared.session?.date, '2026-12-10');
+  assert.equal(prepareBrief(parseBrief({ items: [] }), []).session, undefined);
+});
+
+function named(overrides: Partial<Catalyst> & { symbol?: string } = {}) {
+  const { symbol = 'NVDA', ...rest } = overrides;
+  return { ...stored(rest), symbol };
+}
