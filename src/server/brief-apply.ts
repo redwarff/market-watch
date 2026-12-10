@@ -49,6 +49,8 @@ export function applyBrief(payload: unknown, now = Date.now()): ApplyResult {
     fact: item.fact,
     impact: item.impact,
     scenarios: item.scenarios,
+    links: item.links,
+    match: item.match,
   }));
   repo.saveBrief(
     items,
@@ -71,6 +73,7 @@ export function applyBrief(payload: unknown, now = Date.now()): ApplyResult {
       impact: item.impact,
       symbols: item.symbols,
       scenarios: item.scenarios,
+      links: item.links,
     }));
     repo.replaceGlobalBriefs(globalItems, now);
   }

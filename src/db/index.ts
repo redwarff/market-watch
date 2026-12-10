@@ -7,6 +7,7 @@ import type {
   CacheRow,
   CandleBar,
   CompanyProfile,
+  BriefLink,
   Catalyst,
   CatalystImpact,
   CatalystKind,
@@ -196,6 +197,8 @@ CREATE TABLE IF NOT EXISTS catalysts (
   fact TEXT NOT NULL DEFAULT '',
   impact TEXT NOT NULL DEFAULT 'med',
   scenarios_json TEXT NOT NULL DEFAULT '[]',
+  links_json TEXT NOT NULL DEFAULT '[]',
+  match_name TEXT NOT NULL DEFAULT '',
   briefed_at INTEGER NOT NULL
 );
 
@@ -222,6 +225,7 @@ CREATE TABLE IF NOT EXISTS global_briefs (
   impact TEXT NOT NULL DEFAULT 'med',
   symbols_json TEXT NOT NULL DEFAULT '[]',
   scenarios_json TEXT NOT NULL DEFAULT '[]',
+  links_json TEXT NOT NULL DEFAULT '[]',
   briefed_at INTEGER NOT NULL
 );
 `;
@@ -288,6 +292,9 @@ function openDatabase(): DatabaseSync {
   ensureColumn(db, 'snapshots', 'ext_ts', 'INTEGER');
   ensureColumn(db, 'snapshots', 'ext_kind', 'TEXT');
   ensureColumn(db, 'tickers', 'position', 'INTEGER');
+  ensureColumn(db, 'catalysts', 'links_json', "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn(db, 'catalysts', 'match_name', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, 'global_briefs', 'links_json', "TEXT NOT NULL DEFAULT '[]'");
   backfillPositions(db);
   return db;
 }
@@ -463,6 +470,8 @@ type CatalystRow = {
   fact: string;
   impact: string;
   scenarios_json: string;
+  links_json: string;
+  match_name: string;
   briefed_at: number;
 };
 
@@ -479,6 +488,8 @@ function mapCatalyst(row: CatalystRow): Catalyst {
     fact: row.fact,
     impact: asCatalystImpact(row.impact),
     scenarios: asScenarios(row.scenarios_json),
+    links: asLinks(row.links_json),
+    match: row.match_name || '',
     briefedAt: row.briefed_at,
   };
 }
@@ -508,6 +519,18 @@ function asCatalystImpact(value: string): CatalystImpact {
   return 'med';
 }
 
+function asLinks(value: string | null | undefined): BriefLink[] {
+  const parsed = parseJson<unknown>(value || '[]', []);
+  if (!Array.isArray(parsed)) return [];
+  return parsed.flatMap((item) => {
+    if (!item || typeof item !== 'object') return [];
+    const label = String((item as { label?: unknown }).label || '').trim();
+    const url = String((item as { url?: unknown }).url || '').trim();
+    if (!label || !/^https?:\/\//i.test(url)) return [];
+    return [{ label, url }];
+  });
+}
+
 function asScenarios(value: string): CatalystScenario[] {
   const parsed = parseJson<unknown>(value, []);
   if (!Array.isArray(parsed)) return [];
@@ -535,6 +558,7 @@ type GlobalBriefRow = {
   impact: string;
   symbols_json: string;
   scenarios_json: string;
+  links_json: string;
 };
 
 function mapGlobalBrief(row: GlobalBriefRow): GlobalBrief {
@@ -553,6 +577,7 @@ function mapGlobalBrief(row: GlobalBriefRow): GlobalBrief {
     impact: asCatalystImpact(row.impact),
     symbols: asSymbols(row.symbols_json),
     scenarios: asScenarios(row.scenarios_json),
+    links: asLinks(row.links_json),
   };
 }
 
@@ -778,8 +803,8 @@ export const repo = {
   saveBrief(items: CatalystWrite[], briefedTickerIds: string[], now: number) {
     const statement = getDb().prepare(
       `INSERT INTO catalysts
-        (id, ticker_id, external_id, title, kind, status, date, source, url, fact, impact, scenarios_json, briefed_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (id, ticker_id, external_id, title, kind, status, date, source, url, fact, impact, scenarios_json, links_json, match_name, briefed_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(ticker_id, external_id) DO UPDATE SET
          title = excluded.title,
          kind = excluded.kind,
@@ -790,6 +815,8 @@ export const repo = {
          fact = excluded.fact,
          impact = excluded.impact,
          scenarios_json = excluded.scenarios_json,
+         links_json = excluded.links_json,
+         match_name = excluded.match_name,
          briefed_at = excluded.briefed_at`,
     );
     const mark = getDb().prepare(
@@ -811,6 +838,8 @@ export const repo = {
           item.fact,
           item.impact,
           JSON.stringify(item.scenarios),
+          JSON.stringify(item.links),
+          item.match,
           now,
         );
       }
@@ -834,8 +863,8 @@ export const repo = {
   replaceGlobalBriefs(items: (GlobalBriefWrite & { externalId: string })[], now: number) {
     const statement = getDb().prepare(
       `INSERT INTO global_briefs
-        (id, external_id, title, status, date, time_label, at_label, match_name, source, url, live_url, fact, impact, symbols_json, scenarios_json, briefed_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (id, external_id, title, status, date, time_label, at_label, match_name, source, url, live_url, fact, impact, symbols_json, scenarios_json, links_json, briefed_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
     transaction(() => {
       run('DELETE FROM global_briefs');
@@ -856,6 +885,7 @@ export const repo = {
           item.impact,
           JSON.stringify(item.symbols),
           JSON.stringify(item.scenarios),
+          JSON.stringify(item.links),
           now,
         );
       }

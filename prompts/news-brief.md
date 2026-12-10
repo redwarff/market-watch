@@ -10,7 +10,7 @@ Do the steps in order. Do not invent dates, filings, cases, or price reactions. 
 2. For each symbol, search the web.
    - Happened: price-moving facts since `briefedAt`. If `briefedAt` is null, use the last 14 days.
    - Upcoming: dated events that can reprice the stock, near or far. Include a filing deadline, a decision, a product date, or a guidance event. Skip routine appearances.
-   - Skip earnings and dividends already listed in `dates`.
+   - Earnings and dividends already in `dates` stay on that row. When the next report can move the stock, send a brief with the same `date` and `match` of `Earnings`, `Ex-dividend`, or `Dividend`. That replaces the generic note. Do not add a second copy of the same event. A routine dividend with no new fact can be left alone.
    - Skip recaps, "stock rises" stories, and anything whose only source is a rumor or a social post.
 3. Also search for global news that can move markets: the Fed, inflation, jobs, and anything else dated and material. Recent means the last 14 days. Upcoming means the high-impact releases already on the economics calendar, through the last date that feed lists, plus any other real date further out. Skip routine weekly jobless claims unless the level itself has become the story.
 4. Write `brief/news.json`, including a `global` array. Then run `npm run brief -- ingest brief/news.json`. The server also loads that file on startup when it has changed, which is how a deploy updates production.
@@ -31,6 +31,10 @@ When an event is already in `catalysts`, send it again with the same `url` so th
 `scenarios` are the prognosis. Each `result` is a distinct outcome. Each `pricing` is one or two sentences on how that outcome usually affects the price. No price targets. Upcoming items need two to four scenarios. Happened or missed items can have none when the outcome is already known, or two to four when it is still open.
 
 Leave `date` as `""` when the event is real but has no day. Do not guess a day.
+
+`links` are extra pages that help read the result as it happens, such as a statement comparison or the CME FedWatch tool. Each has a short `label` and an `url`. Do not repeat `url` or `liveUrl`. Use at most six. Leave the array out when there is nothing extra.
+
+`match` on a symbol item is `Earnings`, `Ex-dividend`, or `Dividend` when the item belongs on that date row. Leave it empty for every other event. `Dividend` lands on the pay date, not the ex-dividend date.
 
 ## Shape
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Catalyst } from '@/lib/types';
-import { canonicalUrl, pairGlobalBriefs, parseBrief, prepareBrief, selectTickerCatalysts, selectWatchCatalysts } from './brief';
+import { canonicalUrl, composeTickerAgenda, pairGlobalBriefs, pairSymbolBriefs, parseBrief, prepareBrief, selectTickerCatalysts, selectWatchCatalysts } from './brief';
 
 const today = '2026-12-09';
 
@@ -37,6 +37,8 @@ function stored(overrides: Partial<Catalyst> = {}): Catalyst {
     fact: 'The quarterly report is due today.',
     impact: 'high',
     scenarios: [],
+    links: [],
+    match: '',
     briefedAt: 0,
     ...overrides,
   };
@@ -168,6 +170,73 @@ test('two releases on the same schedule page both stay', () => {
     ['November CPI', 'December CPI'],
   );
   assert.equal(prepared.global?.[0].url, 'https://www.bls.gov/schedule/news_release/cpi.htm');
+});
+
+test('an earnings brief replaces that date and is not listed twice', () => {
+  const pairs = pairSymbolBriefs(
+    [
+      { id: 'ex', date: '2026-12-23', title: 'Ex-dividend' },
+      { id: 'pay', date: '2026-12-23', title: 'Dividend pay' },
+    ],
+    [{ id: 'b1', date: '2026-12-23', match: 'Dividend' }],
+  );
+  assert.deepEqual(pairs, [{ dateId: 'pay', briefId: 'b1' }]);
+  const agenda = composeTickerAgenda(
+    [
+      {
+        id: 'earn',
+        kind: 'earnings',
+        date: '2027-02-23',
+        when: 'after_close',
+        estimated: false,
+        detail: 'EPS est. 2.94',
+        title: 'Earnings',
+        timing: 'After the close',
+        days: 76,
+        about: 'Generic.',
+        affects: 'Generic move.',
+        report: null,
+      },
+    ],
+    [
+      {
+        id: 'b',
+        title: 'Q4 earnings',
+        kind: 'guidance',
+        status: 'upcoming',
+        date: '2027-02-23',
+        source: 'Company',
+        url: 'https://example.test/ir',
+        fact: 'The call is after the close.',
+        impact: 'high',
+        scenarios: [],
+        links: [{ label: 'Replay', url: 'https://example.test/replay' }],
+        match: 'Earnings',
+        timing: 'In 76 days',
+      },
+      {
+        id: 'other',
+        title: 'Filing',
+        kind: 'filing',
+        status: 'upcoming',
+        date: '',
+        source: 'SEC',
+        url: 'https://example.test/sec',
+        fact: 'A filing is due.',
+        impact: 'med',
+        scenarios: [],
+        links: [],
+        match: '',
+        timing: '',
+      },
+    ],
+  );
+  assert.equal(agenda.length, 2);
+  const earnings = agenda.find((item) => item.title === 'Earnings');
+  const filing = agenda.find((item) => item.title === 'Filing');
+  assert.equal(earnings?.brief?.fact, 'The call is after the close.');
+  assert.equal(earnings?.about, '');
+  assert.equal(filing?.news, true);
 });
 
 test('the ticker keeps upcoming events ahead of older news', () => {

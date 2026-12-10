@@ -212,6 +212,11 @@ export type TickerDetail = {
     briefedAt: number | null;
     items: CatalystView[];
   };
+  agenda: {
+    today: string;
+    briefedAt: number | null;
+    items: TickerAgendaItem[];
+  };
   updated: {
     profile: number | null;
     statements: number | null;
@@ -250,6 +255,11 @@ export type CatalystScenario = {
   pricing: string;
 };
 
+export type BriefLink = {
+  label: string;
+  url: string;
+};
+
 export type Catalyst = {
   id: string;
   tickerId: string;
@@ -262,6 +272,8 @@ export type Catalyst = {
   fact: string;
   impact: CatalystImpact;
   scenarios: CatalystScenario[];
+  links: BriefLink[];
+  match: string;
   briefedAt: number;
 };
 
@@ -277,6 +289,8 @@ export type CatalystWrite = {
   fact: string;
   impact: CatalystImpact;
   scenarios: CatalystScenario[];
+  links: BriefLink[];
+  match: string;
 };
 
 export type CatalystView = Omit<Catalyst, 'tickerId' | 'briefedAt'> & {
@@ -298,6 +312,7 @@ export type GlobalBrief = {
   impact: CatalystImpact;
   symbols: string[];
   scenarios: CatalystScenario[];
+  links: BriefLink[];
 };
 
 export type GlobalBriefWrite = Omit<GlobalBrief, 'id'>;
@@ -332,6 +347,28 @@ export type WatchDate = {
   id: string;
   text: string;
   urgent: boolean;
+};
+
+export type TickerAgendaItem = {
+  id: string;
+  day: string;
+  title: string;
+  timing: string;
+  detail: string;
+  about: string;
+  affects: string;
+  report: ReportNote | null;
+  news: boolean;
+  brief: {
+    fact: string;
+    scenarios: CatalystScenario[];
+    source: string;
+    url: string;
+    links: BriefLink[];
+    impact: CatalystImpact;
+    kind: CatalystKind;
+    status: CatalystStatus;
+  } | null;
 };
 
 export type MacroImpact = 'high' | 'med' | 'low';

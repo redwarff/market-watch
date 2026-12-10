@@ -1,5 +1,18 @@
 {
-  "checked": ["META", "AMZN", "BABA", "GOOG", "ABVX", "NVDA", "MSFT", "GC=F", "BTC-USD", "TSLA", "AAPL", "AMD"],
+  "checked": [
+    "META",
+    "AMZN",
+    "BABA",
+    "GOOG",
+    "ABVX",
+    "NVDA",
+    "MSFT",
+    "GC=F",
+    "BTC-USD",
+    "TSLA",
+    "AAPL",
+    "AMD"
+  ],
   "items": [
     {
       "symbol": "NVDA",
@@ -23,6 +36,16 @@
         {
           "result": "Misses today",
           "pricing": "Nvidia would be late on a quarterly report after the only extension. That kind of miss often gaps the stock down until a new filing date is set, and it can block a shelf registration that requires timely reports."
+        }
+      ],
+      "links": [
+        {
+          "label": "Financial reports",
+          "url": "https://investor.nvidia.com/financial-info/financial-reports/"
+        },
+        {
+          "label": "EDGAR 10-Q",
+          "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810&type=10-Q&owner=include&count=10"
         }
       ]
     },
@@ -120,55 +143,85 @@
           "result": "The FDA refuses to file or later rejects the application",
           "pricing": "That is the outcome that can cut the valuation hard, because obefazimod is the lead asset. A refuse-to-file is faster and often sharper than a review that runs the full year and then fails."
         }
+      ],
+      "links": [
+        {
+          "label": "Q3 results",
+          "url": "https://ir.abivax.com/events/event-details/q3-2026-financial-results/"
+        },
+        {
+          "label": "Calendar",
+          "url": "https://ir.abivax.com/financial-information/financial-calendar/"
+        }
       ]
     },
     {
       "symbol": "GC=F",
       "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-      "title": "Fed decision today",
+      "title": "Fed hikes to 4–4.25%",
       "kind": "other",
-      "status": "upcoming",
+      "status": "happened",
       "date": "2026-12-09",
       "source": "Federal Reserve",
-      "fact": "The Fed calendar sets a two-day FOMC meeting for December 8–9, with the policy statement and new economic projections at 2:00 p.m. Eastern today and the chair’s press conference at 2:30. No statement for this meeting was posted on the calendar yet.",
+      "fact": "On December 9 the FOMC voted 12-0 to raise the target range by a quarter point, to 4 to 4-1/4 percent. The median projection for the funds rate at the end of 2027 is 4.6 percent.",
       "impact": "high",
       "scenarios": [
         {
-          "result": "Rates rise and the projections show more tightening in 2027",
-          "pricing": "Gold usually falls when real yields and the dollar move up together. The size of the drop follows how far the new path sits above what was already priced."
+          "result": "Markets take the 4.6 percent 2027 median as the path",
+          "pricing": "Real yields and the dollar stay bid. Gold usually stays heavy while that path holds."
         },
         {
-          "result": "Rates rise but the chair points to a pause",
-          "pricing": "The expected hike is often already in the price. Gold can bounce if the 2027 path is easier than the market feared going into the meeting."
+          "result": "Markets fade the dots and treat this hike as the last",
+          "pricing": "Yields give back the move. Gold tends to recover the ground the decision took."
+        }
+      ],
+      "links": [
+        {
+          "label": "Statement",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
         },
         {
-          "result": "The Fed holds, or it raises by more than a quarter point",
-          "pricing": "A hold is the relief case and often lifts gold. A larger hike is the selloff, because it reprices both the dollar and real yields at once."
+          "label": "Statement changes",
+          "url": "https://fomcdiff.com/statement/20261209"
+        },
+        {
+          "label": "FedWatch",
+          "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool"
         }
       ]
     },
     {
       "symbol": "BTC-USD",
       "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-      "title": "Fed decision today",
+      "title": "Fed hikes to 4–4.25%",
       "kind": "other",
-      "status": "upcoming",
+      "status": "happened",
       "date": "2026-12-09",
       "source": "Federal Reserve",
-      "fact": "The Fed calendar sets a two-day FOMC meeting for December 8–9, with the policy statement and new economic projections at 2:00 p.m. Eastern today and the chair’s press conference at 2:30. No statement for this meeting was posted on the calendar yet.",
+      "fact": "On December 9 the FOMC voted 12-0 to raise the target range by a quarter point, to 4 to 4-1/4 percent. The median projection for the funds rate at the end of 2027 is 4.6 percent.",
       "impact": "high",
       "scenarios": [
         {
-          "result": "Rates rise and the projections show more tightening in 2027",
-          "pricing": "Bitcoin usually trades with liquidity. A harder path drains risk appetite and the price tends to fall with other high-beta assets."
+          "result": "Markets take the 4.6 percent 2027 median as the path",
+          "pricing": "A harder path drains liquidity. Bitcoin tends to stay heavy with the other high-beta trades."
         },
         {
-          "result": "Rates rise but the chair points to a pause",
-          "pricing": "If the hike was expected, bitcoin can hold or bounce when the forward path is easier than feared. The press conference matters more than the quarter-point itself."
+          "result": "Markets fade the dots and treat this hike as the last",
+          "pricing": "If the quarter-point was expected, bitcoin can bounce once the forward path looks easier than the dots."
+        }
+      ],
+      "links": [
+        {
+          "label": "Statement",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
         },
         {
-          "result": "The Fed holds, or it raises by more than a quarter point",
-          "pricing": "A hold is the squeeze higher. A larger hike is the air pocket, because it tightens financial conditions faster than the market had in the price."
+          "label": "Statement changes",
+          "url": "https://fomcdiff.com/statement/20261209"
+        },
+        {
+          "label": "FedWatch",
+          "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool"
         }
       ]
     },
@@ -287,6 +340,155 @@
           "pricing": "Customers and suppliers pause. The shares tend to drift until BIS says the access can continue or must stop."
         }
       ]
+    },
+    {
+      "symbol": "NVDA",
+      "url": "https://investor.nvidia.com/financial-info/financial-reports/",
+      "title": "Q3 revenue $115.8B",
+      "kind": "guidance",
+      "status": "happened",
+      "date": "2026-11-17",
+      "match": "Earnings",
+      "source": "NVIDIA",
+      "fact": "Nvidia reported fiscal third-quarter revenue of $115.8 billion, up 103 percent from a year earlier. Data center revenue was $107.6 billion, up 110 percent. The company said Vera Rubin NVL72 has shipped.",
+      "impact": "high",
+      "links": [
+        {
+          "label": "Quarterly results",
+          "url": "https://investor.nvidia.com/financial-info/quarterly-results/default.aspx"
+        }
+      ],
+      "scenarios": []
+    },
+    {
+      "symbol": "NVDA",
+      "url": "https://investor.nvidia.com/events-and-presentations/events-and-presentations/",
+      "title": "Next results not posted",
+      "kind": "guidance",
+      "status": "upcoming",
+      "date": "2027-02-23",
+      "match": "Earnings",
+      "source": "NVIDIA",
+      "fact": "Nvidia’s events page lists the November 17 results and does not list a day for the next report. February 23 on this row is the feed’s estimate, after the close, not a date the company has posted.",
+      "impact": "high",
+      "links": [
+        {
+          "label": "Financial reports",
+          "url": "https://investor.nvidia.com/financial-info/financial-reports/"
+        }
+      ],
+      "scenarios": [
+        {
+          "result": "The quarter and the outlook clear the bar the market has set",
+          "pricing": "The stock usually gaps up after the close, then trades the data-center outlook more than the quarter itself."
+        },
+        {
+          "result": "Revenue misses, or the next-quarter outlook is cut",
+          "pricing": "That is the gap down. For Nvidia the guide has mattered more than the quarter that just closed."
+        },
+        {
+          "result": "The quarter is fine but the call adds a new export or control issue",
+          "pricing": "A beat can still derate the stock, because buyers wait on China sales and the delayed 10-Q."
+        }
+      ]
+    },
+    {
+      "symbol": "ABVX",
+      "url": "https://ir.abivax.com/events/event-details/q3-2026-financial-results/",
+      "title": "Q3 results Dec 14",
+      "kind": "guidance",
+      "status": "upcoming",
+      "date": "2026-12-14",
+      "match": "Earnings",
+      "source": "Abivax",
+      "fact": "Abivax lists Q3 2026 financial results for December 14, 2026.",
+      "impact": "high",
+      "links": [
+        {
+          "label": "Calendar",
+          "url": "https://ir.abivax.com/financial-information/financial-calendar/"
+        }
+      ],
+      "scenarios": [
+        {
+          "result": "The call keeps the obefazimod filing in late December",
+          "pricing": "The stock often holds the run into a filing the company has already promised. Cash on the release still has to look like enough to get there."
+        },
+        {
+          "result": "The call pushes the filing past December",
+          "pricing": "A slip of the date management has repeated is taken as an execution miss. The shares usually drop until a new day is set."
+        },
+        {
+          "result": "The quarter shows a financing need",
+          "pricing": "A raise into the filing can matter as much as the date. New shares dilute the move that a clean filing would have given."
+        }
+      ]
+    },
+    {
+      "symbol": "AMD",
+      "url": "https://ir.amd.com/news-events/ir-calendar",
+      "title": "Next results not posted",
+      "kind": "guidance",
+      "status": "upcoming",
+      "date": "2027-02-01",
+      "match": "Earnings",
+      "source": "AMD",
+      "fact": "AMD’s investor calendar lists no upcoming event. The last results on that page are the November 3 fiscal third quarter. February 1 on this row is the feed’s estimate, not a date AMD has posted.",
+      "impact": "high",
+      "scenarios": [
+        {
+          "result": "Data-center revenue and the outlook beat what the market has priced",
+          "pricing": "The stock usually gaps up after the close. The guide for the next quarter matters more than the one that just ended."
+        },
+        {
+          "result": "Data-center revenue misses, or the outlook is cut",
+          "pricing": "That is the gap down. AMD trades with Nvidia on the AI-server story, so a weak guide hits the multiple, not just the quarter."
+        }
+      ]
+    },
+    {
+      "symbol": "TSLA",
+      "url": "https://ir.tesla.com/",
+      "title": "Next results not posted",
+      "kind": "guidance",
+      "status": "upcoming",
+      "date": "2027-01-26",
+      "match": "Earnings",
+      "source": "Tesla",
+      "fact": "Tesla’s investor page lists results through the third quarter of 2026, reported October 21, and does not list a fourth-quarter date. January 26 on this row is the feed’s estimate.",
+      "impact": "high",
+      "scenarios": [
+        {
+          "result": "Deliveries, auto margin, and the outlook beat what the market has priced",
+          "pricing": "The stock usually gaps up after the close. The call on Cybercab and the energy business can move it as much as the auto margin."
+        },
+        {
+          "result": "Auto margin slips, or the outlook is cut",
+          "pricing": "That is the gap down. A soft guide often matters more than a small beat on the quarter."
+        }
+      ]
+    },
+    {
+      "symbol": "BABA",
+      "url": "https://www.alibabagroup.com/en-US/ir-events",
+      "title": "Next results not posted",
+      "kind": "guidance",
+      "status": "upcoming",
+      "date": "2027-03-17",
+      "match": "Earnings",
+      "source": "Alibaba",
+      "fact": "Alibaba’s events page lists no upcoming event. March 17 on this row is the feed’s estimate, not a date the company has posted.",
+      "impact": "med",
+      "scenarios": [
+        {
+          "result": "Cloud growth and the buyback outlook improve on the last quarter",
+          "pricing": "The stock usually rallies when the cloud line re-accelerates. The China retail line matters less than it used to unless it misses badly."
+        },
+        {
+          "result": "Cloud growth slows, or management cuts buybacks",
+          "pricing": "That is the derating. A weaker cloud print puts the multiple in question even if total revenue holds."
+        }
+      ]
     }
   ],
   "global": [
@@ -302,7 +504,18 @@
       "source": "Federal Reserve",
       "fact": "On December 9 the FOMC voted 12-0 to raise the federal funds target range by a quarter point, to 4 to 4-1/4 percent. The projections published with the decision put the median funds rate at 4.6 percent at the end of 2027, with PCE inflation at 3.7 percent in 2026 and 2.4 percent in 2027.",
       "impact": "high",
-      "symbols": ["GC=F", "BTC-USD", "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOG", "META", "AMD"],
+      "symbols": [
+        "GC=F",
+        "BTC-USD",
+        "NVDA",
+        "TSLA",
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "GOOG",
+        "META",
+        "AMD"
+      ],
       "scenarios": [
         {
           "result": "Markets take the 4.6 percent 2027 median as the path",
@@ -311,6 +524,20 @@
         {
           "result": "Markets fade the dots and treat this hike as the last",
           "pricing": "Yields give back the move. Gold and bitcoin bounce, and the same growth names recover what the decision took."
+        }
+      ],
+      "links": [
+        {
+          "label": "Statement changes",
+          "url": "https://fomcdiff.com/statement/20261209"
+        },
+        {
+          "label": "Press conference",
+          "url": "https://fomcdiff.com/presser/20261209"
+        },
+        {
+          "label": "FedWatch",
+          "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool"
         }
       ]
     },
@@ -326,7 +553,18 @@
       "source": "BLS",
       "fact": "BLS will publish the November CPI on December 10 at 8:30 a.m. Eastern. The release page still shows October, when the index rose 0.4 percent and the core index rose 0.3 percent. November is not out yet.",
       "impact": "high",
-      "symbols": ["GC=F", "BTC-USD", "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOG", "META", "AMD"],
+      "symbols": [
+        "GC=F",
+        "BTC-USD",
+        "NVDA",
+        "TSLA",
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "GOOG",
+        "META",
+        "AMD"
+      ],
       "scenarios": [
         {
           "result": "Hotter than October's 0.4 percent, and the core is hot too",
@@ -339,6 +577,12 @@
         {
           "result": "The headline is hot only because of energy",
           "pricing": "The first jump often fades. Rates care more about the core than the gasoline line, so a tame core can undo a hot headline within the session."
+        }
+      ],
+      "links": [
+        {
+          "label": "FedWatch",
+          "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool"
         }
       ]
     },
@@ -354,7 +598,18 @@
       "source": "BLS",
       "fact": "BLS will publish the November producer price index on December 15 at 8:30 a.m. Eastern. October final demand rose 0.3 percent, and the index less foods, energy, and trade services rose 0.5 percent. Final demand was up 6.5 percent over the year, the largest 12-month rise since November 2022.",
       "impact": "high",
-      "symbols": ["GC=F", "BTC-USD", "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOG", "META", "AMD"],
+      "symbols": [
+        "GC=F",
+        "BTC-USD",
+        "NVDA",
+        "TSLA",
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "GOOG",
+        "META",
+        "AMD"
+      ],
       "scenarios": [
         {
           "result": "Hotter than October's 0.3 percent, and the index less food, energy, and trade is hot too",
@@ -367,6 +622,12 @@
         {
           "result": "The headline is hot only because of goods, while services cool",
           "pricing": "The first move often fades. Rates care more about the broader index than one goods line, so a tame services print can undo a hot headline."
+        }
+      ],
+      "links": [
+        {
+          "label": "FedWatch",
+          "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool"
         }
       ]
     },
@@ -382,7 +643,18 @@
       "source": "Census Bureau",
       "fact": "The Census Bureau will publish advance retail sales for November on December 16 at 8:30 a.m. Eastern. October sales were $748.2 billion, up 0.2 percent from September. That monthly change was inside a range that includes zero. Sales were up 6.8 percent from October 2025.",
       "impact": "high",
-      "symbols": ["AMZN", "AAPL", "TSLA", "GOOG", "META", "NVDA", "MSFT", "AMD", "GC=F", "BTC-USD"],
+      "symbols": [
+        "AMZN",
+        "AAPL",
+        "TSLA",
+        "GOOG",
+        "META",
+        "NVDA",
+        "MSFT",
+        "AMD",
+        "GC=F",
+        "BTC-USD"
+      ],
       "scenarios": [
         {
           "result": "A clear rise, unlike October's 0.2 percent that included zero",
@@ -395,6 +667,12 @@
         {
           "result": "The gain is only autos or gasoline",
           "pricing": "The headline bounce often fades once the core retail lines are flat. Amazon and the ad-driven names care more about those lines than the pump price."
+        }
+      ],
+      "links": [
+        {
+          "label": "FedWatch",
+          "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool"
         }
       ]
     },
@@ -410,7 +688,18 @@
       "source": "BEA",
       "fact": "BEA will publish November personal income and outlays on December 23 at 8:30 a.m. Eastern, the same morning as the third estimate of third-quarter GDP. In October the PCE price index rose 0.3 percent on the month and 3.8 percent on the year. Excluding food and energy it also rose 0.3 percent on the month and 3.3 percent on the year.",
       "impact": "high",
-      "symbols": ["GC=F", "BTC-USD", "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOG", "META", "AMD"],
+      "symbols": [
+        "GC=F",
+        "BTC-USD",
+        "NVDA",
+        "TSLA",
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "GOOG",
+        "META",
+        "AMD"
+      ],
       "scenarios": [
         {
           "result": "Hotter than October's 0.3 percent, and the core is hot too",
@@ -423,6 +712,12 @@
         {
           "result": "The headline is hot only because of energy",
           "pricing": "The first jump often fades. A tame core matters more for the next Fed meeting than the energy line."
+        }
+      ],
+      "links": [
+        {
+          "label": "FedWatch",
+          "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool"
         }
       ]
     },
@@ -438,7 +733,18 @@
       "source": "Federal Reserve",
       "fact": "The Fed says minutes of a scheduled meeting are released three weeks after the policy decision. For the December 8–9 meeting that is December 30. The minutes for that meeting are not posted yet.",
       "impact": "med",
-      "symbols": ["GC=F", "BTC-USD", "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOG", "META", "AMD"],
+      "symbols": [
+        "GC=F",
+        "BTC-USD",
+        "NVDA",
+        "TSLA",
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "GOOG",
+        "META",
+        "AMD"
+      ],
       "scenarios": [
         {
           "result": "The minutes back the 4.6 percent 2027 median as the path",
@@ -451,6 +757,16 @@
         {
           "result": "The minutes add nothing beyond the statement and the projections",
           "pricing": "The session usually fades back to wherever rates were before 2 p.m. Eastern. There is little left to reprice."
+        }
+      ],
+      "links": [
+        {
+          "label": "Minutes diff",
+          "url": "https://fomcdiff.com/minutes/20261209"
+        },
+        {
+          "label": "FedWatch",
+          "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool"
         }
       ]
     },
@@ -466,7 +782,18 @@
       "source": "BLS",
       "fact": "BLS will publish the December employment situation on January 8, 2027, at 8:30 a.m. Eastern. November payrolls were essentially unchanged, down 6,000, and the unemployment rate was 4.0 percent. Revisions cut September and October by a combined 78,000. The December release also brings the annual revision to the seasonally adjusted household survey.",
       "impact": "high",
-      "symbols": ["GC=F", "BTC-USD", "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOG", "META", "AMD"],
+      "symbols": [
+        "GC=F",
+        "BTC-USD",
+        "NVDA",
+        "TSLA",
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "GOOG",
+        "META",
+        "AMD"
+      ],
       "scenarios": [
         {
           "result": "Payrolls rebound and unemployment stays near 4.0 percent",
@@ -479,6 +806,12 @@
         {
           "result": "Payrolls are weak but unemployment holds, and the revisions are small",
           "pricing": "The first drop in yields often fades. One soft month after a flat November is not a new trend until the unemployment rate confirms it."
+        }
+      ],
+      "links": [
+        {
+          "label": "FedWatch",
+          "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool"
         }
       ]
     },
@@ -494,7 +827,18 @@
       "source": "BLS",
       "fact": "BLS lists the December CPI for January 13, 2027, at 8:30 a.m. Eastern. It is not out. November is a separate release on December 10. Until that page updates, the latest print it shows is October, up 0.4 percent with the core up 0.3 percent.",
       "impact": "high",
-      "symbols": ["GC=F", "BTC-USD", "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOG", "META", "AMD"],
+      "symbols": [
+        "GC=F",
+        "BTC-USD",
+        "NVDA",
+        "TSLA",
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "GOOG",
+        "META",
+        "AMD"
+      ],
       "scenarios": [
         {
           "result": "Hotter than the prior month, and the core is hot too",
@@ -507,6 +851,12 @@
         {
           "result": "The headline is hot only because of energy",
           "pricing": "The first jump often fades. A tame core matters more for rates than the gasoline line."
+        }
+      ],
+      "links": [
+        {
+          "label": "FedWatch",
+          "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool"
         }
       ]
     }

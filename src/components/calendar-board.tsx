@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import { formatDay, formatEtClock } from '@/lib/format';
 import type { GlobalBrief, MacroEvent, MacroImpact } from '@/lib/types';
 import { formatPrint } from '@/server/macro';
+import { BriefLinks } from './brief-links';
 import { ReportNoteView } from './report-note';
 
 type Payload = {
@@ -212,19 +213,7 @@ function EventNote({ event, upcoming, brief }: { event: MacroEvent; upcoming: bo
               </ul>
             </>
           ) : null}
-          <p>
-            <a href={brief.url} target="_blank" rel="noreferrer">
-              {brief.source}
-            </a>
-            {brief.liveUrl ? (
-              <>
-                {' · '}
-                <a href={brief.liveUrl} target="_blank" rel="noreferrer">
-                  Live results
-                </a>
-              </>
-            ) : null}
-          </p>
+          <BriefLinks source={brief.source} url={brief.url} liveUrl={brief.liveUrl} links={brief.links} />
         </>
       ) : event.report ? (
         <ReportNoteView note={event.report} />

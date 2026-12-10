@@ -17,7 +17,8 @@ import {
   sessionLabel,
   tone,
 } from '@/lib/format';
-import type { CandleBar, CatalystKind, CatalystStatus, PriceEvent, TickerDetail } from '@/lib/types';
+import type { CandleBar, CatalystKind, CatalystStatus, PriceEvent, TickerAgendaItem, TickerDetail } from '@/lib/types';
+import { BriefLinks } from './brief-links';
 import { ReportNoteView } from './report-note';
 import { useStream } from './use-stream';
 
@@ -63,6 +64,8 @@ export function TickerView({ symbol }: { symbol: string }) {
   const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [openIds, setOpenIds] = useState<string[]>([]);
+  const [openedFor, setOpenedFor] = useState('');
 
   async function load(replaceForm = true) {
     const next = await api<TickerDetail>(`/api/tickers/${encodeURIComponent(symbol)}`);
@@ -398,76 +401,17 @@ export function TickerView({ symbol }: { symbol: string }) {
         </div>
 
         <aside className="stack-gap">
-          <section className="panel panel-pad">
-            <h2 className="kicker">News brief</h2>
-            <p className="muted">
-              {detail.brief.briefedAt ? `Updated ${formatAgo(detail.brief.briefedAt)}` : 'Not briefed yet.'}
-            </p>
-            {detail.brief.items.length === 0 ? (
-              <p className="muted">Price-moving events show up here after a news brief.</p>
-            ) : (
-              <div className="date-list">
-                {detail.brief.items.map((item) => (
-                  <div key={item.id}>
-                    <div className="row-between">
-                      <strong>{item.title}</strong>
-                      {item.date ? <span className="num">{showDay(item.date)}</span> : null}
-                    </div>
-                    <div className="muted">
-                      {CATALYST_KIND[item.kind]} · {CATALYST_STATUS[item.status]}
-                      {item.timing ? ` · ${item.timing}` : ''}
-                      {item.impact === 'high' ? ' · High impact' : ''}
-                    </div>
-                    <p>{item.fact}</p>
-                    {item.scenarios.length > 0 ? (
-                      <div className="date-note">
-                        <span className="kicker note-label">What the results might do to the price</span>
-                        <ul className="scenario-list">
-                          {item.scenarios.map((scenario, index) => (
-                            <li key={`${scenario.result}-${index}`}>
-                              <strong>{endSentence(scenario.result)}</strong> {scenario.pricing}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : null}
-                    <a href={item.url} target="_blank" rel="noreferrer">
-                      {item.source}
-                    </a>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-          <section className="panel panel-pad">
-            <h2 className="kicker">Dates</h2>
-            {detail.dates.length === 0 ? (
-              <p className="muted">Earnings, the ex-dividend date, and the dividend pay date show up after a refresh.</p>
-            ) : (
-              <div className="date-list">
-                {detail.dates.map((date) => (
-                  <div key={date.id}>
-                    <div className="row-between">
-                      <strong>{date.title}</strong>
-                      <span className="num">{showDay(date.date)}</span>
-                    </div>
-                    {date.timing ? <div className="muted">{date.timing}</div> : null}
-                    {date.detail ? <div>{date.detail}</div> : null}
-                    <div className="date-note">
-                      {date.report ? (
-                        <ReportNoteView note={date.report} />
-                      ) : (
-                        <>
-                          <p>{date.about}</p>
-                          <p>{date.affects}</p>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+          <Agenda
+            today={detail.agenda.today}
+            briefedAt={detail.agenda.briefedAt}
+            items={detail.agenda.items}
+            openIds={openedFor === symbol ? openIds : todayIds(detail.agenda.items, detail.agenda.today)}
+            onToggle={(id) => {
+              const current = openedFor === symbol ? openIds : todayIds(detail.agenda.items, detail.agenda.today);
+              setOpenedFor(symbol);
+              setOpenIds(current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+            }}
+          />
           <form className="panel panel-pad" onSubmit={save}>
             <h2 className="kicker">Ticker</h2>
             <label className="check">
@@ -557,16 +501,148 @@ export function TickerView({ symbol }: { symbol: string }) {
   );
 }
 
-function endSentence(text: string): string {
-  return /[.!?]$/.test(text) ? text : `${text}.`;
+function Agenda({
+  today,
+  briefedAt,
+  items,
+  openIds,
+  onToggle,
+}: {
+  today: string;
+  briefedAt: number | null;
+  items: TickerAgendaItem[];
+  openIds: string[];
+  onToggle: (id: string) => void;
+}) {
+  const groups = groupAgenda(items, today);
+  return (
+    <section className="panel panel-pad">
+      <h2 className="kicker">Dates</h2>
+      <p className="muted">
+        {briefedAt ? `Brief updated ${formatAgo(briefedAt)}. ` : 'Not briefed yet. '}
+        Earnings and the other dates share this list with the news brief. Today is open. Earlier days are tucked away.
+      </p>
+      {items.length === 0 ? <p className="muted">Earnings, dividends, and price-moving events show up here.</p> : null}
+      {groups.map((group) => {
+        const body = (
+          <div className="date-list">
+            {group.items.map((item) => (
+              <AgendaRow key={item.id} item={item} open={group.when === 'past' || openIds.includes(item.id)} onToggle={() => onToggle(item.id)} />
+            ))}
+          </div>
+        );
+        if (group.when === 'past') {
+          return (
+            <details key={group.key} className="day-past">
+              <summary className="day-label">{group.label}</summary>
+              {body}
+            </details>
+          );
+        }
+        return (
+          <section key={group.key} className={group.when === 'today' ? 'day-today' : 'day-next'}>
+            <h3 className="day-label">{group.label}</h3>
+            {body}
+          </section>
+        );
+      })}
+    </section>
+  );
 }
 
-function showDay(date: string): string {
-  const [year, month, day] = date.split('-').map(Number);
-  if (!year || !month || !day) return date;
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString([], {
+function AgendaRow({ item, open, onToggle }: { item: TickerAgendaItem; open: boolean; onToggle: () => void }) {
+  const brief = item.brief;
+  return (
+    <article>
+      <button className="event-row" type="button" aria-expanded={open} onClick={onToggle}>
+        <div className="row-between">
+          <strong>{item.title}</strong>
+          {brief ? <span className="tag">Brief</span> : null}
+        </div>
+        <div className="muted">
+          {item.news ? `${CATALYST_KIND[brief?.kind || 'other']} · ${CATALYST_STATUS[brief?.status || 'happened']}` : item.timing || 'Scheduled'}
+          {item.timing && item.news ? ` · ${item.timing}` : ''}
+          {brief?.impact === 'high' ? ' · High impact' : ''}
+        </div>
+      </button>
+      {open ? (
+        <div className="event-explain">
+          {item.detail ? <p>{item.detail}</p> : null}
+          {brief ? (
+            <>
+              <p>{brief.fact}</p>
+              {brief.scenarios.length > 0 ? (
+                <>
+                  <span className="kicker note-label">What the results might do to the price</span>
+                  <ul className="scenario-list">
+                    {brief.scenarios.map((scenario, index) => (
+                      <li key={`${scenario.result}-${index}`}>
+                        <strong>{endSentence(scenario.result)}</strong> {scenario.pricing}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              <BriefLinks source={brief.source} url={brief.url} links={brief.links} />
+            </>
+          ) : item.report ? (
+            <ReportNoteView note={item.report} />
+          ) : (
+            <>
+              {item.about ? <p>{item.about}</p> : null}
+              {item.affects ? <p>{item.affects}</p> : null}
+            </>
+          )}
+        </div>
+      ) : null}
+    </article>
+  );
+}
+
+function todayIds(items: TickerAgendaItem[], today: string): string[] {
+  return items.filter((item) => !item.day || item.day === today).map((item) => item.id);
+}
+
+function groupAgenda(items: TickerAgendaItem[], today: string): { key: string; label: string; when: 'past' | 'today' | 'next'; items: TickerAgendaItem[] }[] {
+  const dated = new Map<string, TickerAgendaItem[]>();
+  const undated: TickerAgendaItem[] = [];
+  for (const item of items) {
+    if (!item.day) {
+      undated.push(item);
+      continue;
+    }
+    const list = dated.get(item.day);
+    if (list) list.push(item);
+    else dated.set(item.day, [item]);
+  }
+  const groups = [...dated.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([key, rows]) => ({ key, label: dayLabel(key, today), when: whenOf(key, today), items: rows }));
+  if (undated.length === 0) return groups;
+  const open = { key: 'undated', label: 'No date yet', when: 'next' as const, items: undated };
+  const todayIndex = groups.findIndex((group) => group.when === 'today');
+  const futureIndex = groups.findIndex((group) => group.when === 'next');
+  const at = todayIndex >= 0 ? todayIndex + 1 : futureIndex >= 0 ? futureIndex : groups.length;
+  groups.splice(at, 0, open);
+  return groups;
+}
+
+function whenOf(day: string, today: string): 'past' | 'today' | 'next' {
+  if (day === today) return 'today';
+  return day < today ? 'past' : 'next';
+}
+
+function dayLabel(day: string, today: string): string {
+  const pretty = new Date(`${day}T12:00:00Z`).toLocaleDateString([], {
+    weekday: 'long',
     month: 'short',
     day: 'numeric',
     timeZone: 'UTC',
   });
+  if (day === today) return `Today · ${pretty}`;
+  return pretty;
+}
+
+function endSentence(text: string): string {
+  return /[.!?]$/.test(text) ? text : `${text}.`;
 }

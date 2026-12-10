@@ -1,11 +1,14 @@
 import { z } from 'zod';
 import type {
+  BriefLink,
   Catalyst,
   CatalystImpact,
   CatalystKind,
   CatalystScenario,
   CatalystStatus,
   CatalystView,
+  CompanyDateView,
+  TickerAgendaItem,
   WatchDate,
 } from '@/lib/types';
 import { daysUntil } from '@/server/dates';
@@ -21,6 +24,17 @@ const scenarioSchema = z.object({
   pricing: z.string().trim().min(1, 'Each result needs a pricing note.').max(400),
 });
 
+const linkSchema = z
+  .object({
+    label: z.string().trim().min(1, 'Each link needs a label.').max(40),
+    url: z.string().trim().min(1, 'Each link needs a URL.').max(500),
+  })
+  .superRefine((link, ctx) => {
+    if (!isHttpUrl(link.url)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'A link must be http or https.', path: ['url'] });
+    }
+  });
+
 const itemSchema = z
   .object({
     symbol: z.string().trim().min(1, 'Each item needs a symbol.').max(15),
@@ -33,6 +47,8 @@ const itemSchema = z
     fact: z.string().trim().min(1, 'Each item needs a sourced fact.').max(600),
     impact: z.enum(['high', 'med']),
     scenarios: z.array(scenarioSchema).max(4, 'Use at most four results.'),
+    links: z.array(linkSchema).max(6, 'Use at most six links.').optional(),
+    match: z.string().trim().max(40).optional(),
   })
   .superRefine((item, ctx) => {
     if (!isHttpUrl(item.url)) {
@@ -69,6 +85,7 @@ const globalSchema = z
     impact: z.enum(['high', 'med']),
     symbols: z.array(z.string().trim().min(1).max(15)).max(20).optional(),
     scenarios: z.array(scenarioSchema).max(4, 'Use at most four results.'),
+    links: z.array(linkSchema).max(6, 'Use at most six links.').optional(),
   })
   .superRefine((item, ctx) => {
     if (!isHttpUrl(item.url)) {
@@ -116,6 +133,8 @@ export type PreparedCatalyst = {
   fact: string;
   impact: CatalystImpact;
   scenarios: CatalystScenario[];
+  links: BriefLink[];
+  match: string;
 };
 
 export type PreparedGlobal = {
@@ -133,6 +152,7 @@ export type PreparedGlobal = {
   impact: CatalystImpact;
   symbols: string[];
   scenarios: CatalystScenario[];
+  links: BriefLink[];
 };
 
 const TRACKING = /^(utm_|fbclid$|gclid$|mc_cid$|mc_eid$|ref$|ref_src$)/i;
@@ -188,6 +208,8 @@ export function prepareBrief(payload: BriefPayload, knownSymbols: Iterable<strin
       fact: item.fact,
       impact: item.impact,
       scenarios: item.scenarios,
+      links: cleanLinks(item.links),
+      match: item.match ?? '',
     });
   }
   const briefed = new Set<string>();
@@ -227,6 +249,7 @@ function prepareGlobal(items: NonNullable<BriefPayload['global']>): PreparedGlob
       impact: item.impact,
       symbols,
       scenarios: item.scenarios,
+      links: cleanLinks(item.links),
     });
   }
   return [...byKey.values()];
@@ -252,6 +275,84 @@ export function pairGlobalBriefs(
   return pairs;
 }
 
+/** Attach a symbol brief to the earnings or dividend row it names. */
+export function pairSymbolBriefs(
+  dates: { id: string; date: string; title: string }[],
+  briefs: { id: string; date: string; match: string }[],
+): { dateId: string; briefId: string }[] {
+  const taken = new Set<string>();
+  const pairs: { dateId: string; briefId: string }[] = [];
+  for (const brief of briefs) {
+    const token = brief.match.trim().toLowerCase();
+    if (!token || !brief.date) continue;
+    const hit = dates
+      .filter((date) => !taken.has(date.id) && date.date === brief.date && date.title.toLowerCase().includes(token))
+      .sort((a, b) => a.title.toLowerCase().indexOf(token) - b.title.toLowerCase().indexOf(token) || a.title.length - b.title.length)[0];
+    if (!hit) continue;
+    taken.add(hit.id);
+    pairs.push({ dateId: hit.id, briefId: brief.id });
+  }
+  return pairs;
+}
+
+/** One list for the ticker page: dates, with a brief on the row it names, then the other events. */
+export function composeTickerAgenda(dates: CompanyDateView[], briefs: CatalystView[]): TickerAgendaItem[] {
+  const pairs = pairSymbolBriefs(dates, briefs);
+  const used = new Set(pairs.map((pair) => pair.briefId));
+  const rows: TickerAgendaItem[] = dates.map((date) => {
+    const pair = pairs.find((item) => item.dateId === date.id);
+    const brief = pair ? briefs.find((item) => item.id === pair.briefId) : undefined;
+    return {
+      id: date.id,
+      day: date.date,
+      title: date.title,
+      timing: date.timing,
+      detail: date.detail,
+      about: brief ? '' : date.about,
+      affects: brief ? '' : date.affects,
+      report: brief ? null : date.report,
+      news: false,
+      brief: brief ? agendaBrief(brief) : null,
+    };
+  });
+  for (const brief of briefs) {
+    if (used.has(brief.id)) continue;
+    rows.push({
+      id: brief.id,
+      day: brief.date,
+      title: brief.title,
+      timing: brief.timing,
+      detail: '',
+      about: '',
+      affects: '',
+      report: null,
+      news: true,
+      brief: agendaBrief(brief),
+    });
+  }
+  return rows.sort((a, b) => {
+    if (!a.day || !b.day) return a.day ? -1 : b.day ? 1 : a.title.localeCompare(b.title);
+    return a.day.localeCompare(b.day) || Number(a.news) - Number(b.news) || a.title.localeCompare(b.title);
+  });
+}
+
+function agendaBrief(brief: CatalystView): NonNullable<TickerAgendaItem['brief']> {
+  return {
+    fact: brief.fact,
+    scenarios: brief.scenarios,
+    source: brief.source,
+    url: brief.url,
+    links: brief.links,
+    impact: brief.impact,
+    kind: brief.kind,
+    status: brief.status,
+  };
+}
+
+function cleanLinks(links: { label: string; url: string }[] | undefined): BriefLink[] {
+  return (links ?? []).map((link) => ({ label: link.label, url: canonicalUrl(link.url) }));
+}
+
 /** Upcoming events, plus happened or missed items from the last 120 days. */
 export function selectTickerCatalysts(items: Catalyst[], today: string): CatalystView[] {
   return items
@@ -269,6 +370,7 @@ export function selectWatchCatalysts(items: Catalyst[], today: string): WatchDat
   return items
     .map((item) => ({ item, days: item.date ? daysUntil(item.date, today) : null }))
     .filter(({ item, days }) => {
+      if (item.match && days != null && days >= 0 && days <= 21) return false;
       if (item.status === 'upcoming') return days == null || (days >= 0 && days <= AHEAD_DAYS);
       return days != null && days >= -FRESH_DAYS && days <= 0;
     })
@@ -310,6 +412,8 @@ function toView(item: Catalyst, today: string): CatalystView {
     fact: item.fact,
     impact: item.impact,
     scenarios: item.scenarios,
+    links: item.links,
+    match: item.match,
     timing: item.date ? timingOf(item, today) : '',
   };
 }

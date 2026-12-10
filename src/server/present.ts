@@ -1,7 +1,7 @@
 import { repo } from '@/db';
 import { buildMarkers } from '@/server/markers';
 import { settingsFromMap } from '@/server/settings';
-import { selectTickerCatalysts, selectWatchCatalysts } from '@/server/brief';
+import { composeTickerAgenda, selectTickerCatalysts, selectWatchCatalysts } from '@/server/brief';
 import { selectTickerDates, selectWatchDates } from '@/server/dates';
 import { etDayKey, etDayStartMs } from '@/server/time';
 import type { CandleBar, TickerDetail, WatchRow } from '@/lib/types';
@@ -48,6 +48,10 @@ export function getDetail(symbol: string): TickerDetail | null {
   const fundamentals = repo.getFundamentals(ticker.id);
   const profile = fundamentals?.profile ?? null;
   const settings = settingsFromMap(repo.getSettingsMap());
+  const today = etDayKey();
+  const dates = selectTickerDates(repo.listCompanyDates(ticker.id), today);
+  const briefedAt = repo.listBriefTimes().find((row) => row.tickerId === ticker.id)?.briefedAt ?? null;
+  const briefItems = selectTickerCatalysts(repo.listCatalysts(ticker.id), today);
   return {
     id: ticker.id,
     symbol: ticker.symbol,
@@ -83,10 +87,15 @@ export function getDetail(symbol: string): TickerDetail | null {
     posts: repo.listPosts(ticker.id, 30),
     alerts: repo.listAlerts(ticker.id),
     events: repo.recentEvents(ticker.id, 15),
-    dates: selectTickerDates(repo.listCompanyDates(ticker.id), etDayKey()),
+    dates,
     brief: {
-      briefedAt: repo.listBriefTimes().find((row) => row.tickerId === ticker.id)?.briefedAt ?? null,
-      items: selectTickerCatalysts(repo.listCatalysts(ticker.id), etDayKey()),
+      briefedAt,
+      items: briefItems,
+    },
+    agenda: {
+      today,
+      briefedAt,
+      items: composeTickerAgenda(dates, briefItems),
     },
     updated: {
       profile: fundamentals?.profileUpdatedAt ?? null,
