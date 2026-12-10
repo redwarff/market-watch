@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/api';
 import { formatDay, formatEtClock } from '@/lib/format';
-import type { MacroEvent, MacroImpact } from '@/lib/types';
+import type { GlobalBrief, MacroEvent, MacroImpact } from '@/lib/types';
 import { formatPrint } from '@/server/macro';
 import { ReportNoteView } from './report-note';
 
 type Payload = {
   events: MacroEvent[];
+  today: string;
   updatedAt: number | null;
   attribution: string;
   error: string | null;
@@ -66,7 +67,7 @@ export function CalendarBoard() {
   }, [payload, filter]);
 
   const next = (payload?.events ?? []).find((event) => event.importance === 'high' && event.scheduledAt > Date.now());
-  const groups = groupByDay(events);
+  const groups = groupByDay(events, payload?.today ?? '');
 
   return (
     <>
@@ -74,8 +75,8 @@ export function CalendarBoard() {
         <div>
           <h1 style={{ margin: 0, fontSize: '1.35rem' }}>Calendar</h1>
           <p className="muted" style={{ margin: '0.3rem 0 0' }}>
-            US releases that tend to move rates, the dollar, and stocks. Upcoming rows explain the release. Once a
-            print is out, the row summarizes what came out, what it means, and what it may have moved.
+            US releases and the global brief. Today is open. Earlier days are tucked away. A row with a brief uses
+            that note instead of the general description, and links the page where the number prints.
           </p>
         </div>
       </div>
@@ -117,74 +118,29 @@ export function CalendarBoard() {
         </div>
       ) : null}
 
-      {groups.map((group) => (
-        <section key={group.key}>
-          <h2 className="day-label">{group.label}</h2>
+      {groups.map((group) => {
+        const body = (
           <div className="panel panel-pad" style={{ paddingTop: 0, paddingBottom: 0 }}>
-            {group.events.map((event) => {
-              const expanded = open === event.id;
-              const upcoming = event.scheduledAt > Date.now();
-              return (
-                <article key={event.id} className="event">
-                  <button
-                    className="event-row"
-                    type="button"
-                    aria-expanded={expanded}
-                    onClick={() => setOpen(expanded ? null : event.id)}
-                  >
-                    <div className="event-main">
-                      <div className="num">
-                        {new Date(event.scheduledAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
-                        <div className="muted">{formatEtClock(event.scheduledAt)}</div>
-                      </div>
-                      <div>
-                        <div>
-                          {event.name}{' '}
-                          <span className={`tag impact-${event.importance}`}>{IMPACT[event.importance]}</span>
-                        </div>
-                        <div className="muted">
-                          {event.topic ? `${event.topic} · ` : ''}
-                          {event.period || 'US'}
-                          {upcoming ? ' · Upcoming' : ''}
-                        </div>
-                      </div>
-                      <div className="event-figures num">
-                        <div>Prev {formatPrint(event.previous, event.unit)}</div>
-                        <div>Actual {formatPrint(event.actual, event.unit)}</div>
-                      </div>
-                    </div>
-                  </button>
-                  {expanded ? (
-                    <div className="event-explain">
-                      {event.report ? (
-                        <ReportNoteView note={event.report} />
-                      ) : (
-                        <>
-                          {upcoming ? null : (
-                            <p className="muted">
-                              The release time has passed. This feed has the schedule, not the text of the report, so the note stays
-                              the general one.
-                            </p>
-                          )}
-                          <p>{event.about}</p>
-                          <p>{event.affects}</p>
-                        </>
-                      )}
-                      {event.url ? (
-                        <p>
-                          <a href={event.url} target="_blank" rel="noreferrer">
-                            Release page
-                          </a>
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </article>
-              );
-            })}
+            {group.events.map((event) => (
+              <EventRow key={event.id} event={event} open={open === event.id} onToggle={() => setOpen(open === event.id ? null : event.id)} />
+            ))}
           </div>
-        </section>
-      ))}
+        );
+        if (group.when === 'past') {
+          return (
+            <details key={group.key} className="day-past">
+              <summary className="day-label">{group.label}</summary>
+              {body}
+            </details>
+          );
+        }
+        return (
+          <section key={group.key} className={group.when === 'today' ? 'day-today' : 'day-next'}>
+            <h2 className="day-label">{group.label}</h2>
+            {body}
+          </section>
+        );
+      })}
 
       {payload ? (
         <p className="muted credit">
@@ -194,22 +150,135 @@ export function CalendarBoard() {
           {payload.attribution.replace(/^Data: XOOMAR\.?\s*/, '')
             ? `. ${payload.attribution.replace(/^Data: XOOMAR\.?\s*/, '')}`
             : ''}{' '}
-          Consensus forecasts are not included. A published note is written from the print in this feed, set against
-          the previous period, and describes the usual market link for a result like that.
+          Consensus forecasts are not included. A row without a brief keeps the general note. A brief replaces that
+          note with the sourced fact and the ways the result can move markets.
         </p>
       ) : null}
     </>
   );
 }
 
-function groupByDay(events: MacroEvent[]): { key: string; label: string; events: MacroEvent[] }[] {
-  const groups: { key: string; label: string; events: MacroEvent[] }[] = [];
+function EventRow({ event, open, onToggle }: { event: MacroEvent; open: boolean; onToggle: () => void }) {
+  const upcoming = event.scheduledAt > Date.now();
+  const brief = event.brief;
+  return (
+    <article className="event">
+      <button className="event-row" type="button" aria-expanded={open} onClick={onToggle}>
+        <div className="event-main">
+          <div className="num">
+            {brief?.time || new Date(event.scheduledAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+            <div className="muted">{event.news ? 'Eastern' : formatEtClock(event.scheduledAt)}</div>
+          </div>
+          <div>
+            <div>
+              {event.name} <span className={`tag impact-${event.importance}`}>{IMPACT[event.importance]}</span>
+              {brief ? <span className="tag">Brief</span> : null}
+            </div>
+            <div className="muted">
+              {event.news ? 'Global' : event.topic ? `${event.topic} · ` : ''}
+              {event.news ? '' : event.period || 'US'}
+              {brief?.symbols.length ? ` · ${brief.symbols.join(', ')}` : ''}
+              {upcoming ? ' · Upcoming' : ''}
+            </div>
+          </div>
+          {event.news ? null : (
+            <div className="event-figures num">
+              <div>Prev {formatPrint(event.previous, event.unit)}</div>
+              <div>Actual {formatPrint(event.actual, event.unit)}</div>
+            </div>
+          )}
+        </div>
+      </button>
+      {open ? <EventNote event={event} upcoming={upcoming} brief={brief} /> : null}
+    </article>
+  );
+}
+
+function EventNote({ event, upcoming, brief }: { event: MacroEvent; upcoming: boolean; brief: GlobalBrief | null }) {
+  return (
+    <div className="event-explain">
+      {brief ? (
+        <>
+          <p>{brief.fact}</p>
+          {brief.scenarios.length > 0 ? (
+            <>
+              <span className="kicker note-label">What the results might do to the market</span>
+              <ul className="scenario-list">
+                {brief.scenarios.map((scenario, index) => (
+                  <li key={`${scenario.result}-${index}`}>
+                    <strong>{endSentence(scenario.result)}</strong> {scenario.pricing}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+          <p>
+            <a href={brief.url} target="_blank" rel="noreferrer">
+              {brief.source}
+            </a>
+            {brief.liveUrl ? (
+              <>
+                {' · '}
+                <a href={brief.liveUrl} target="_blank" rel="noreferrer">
+                  Live results
+                </a>
+              </>
+            ) : null}
+          </p>
+        </>
+      ) : event.report ? (
+        <ReportNoteView note={event.report} />
+      ) : (
+        <>
+          {upcoming ? null : (
+            <p className="muted">
+              The release time has passed. This feed has the schedule, not the text of the report, so the note stays the
+              general one.
+            </p>
+          )}
+          <p>{event.about}</p>
+          <p>{event.affects}</p>
+        </>
+      )}
+      {!brief && event.url ? (
+        <p>
+          <a href={event.url} target="_blank" rel="noreferrer">
+            Release page
+          </a>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function groupByDay(events: MacroEvent[], today: string): { key: string; label: string; when: 'past' | 'today' | 'next'; events: MacroEvent[] }[] {
+  const groups: { key: string; label: string; when: 'past' | 'today' | 'next'; events: MacroEvent[] }[] = [];
   for (const event of events) {
-    const key = new Date(event.scheduledAt).toLocaleDateString('en-CA');
+    const key = event.day || new Date(event.scheduledAt).toLocaleDateString('en-CA');
     const current = groups.find((group) => group.key === key);
     if (current) current.events.push(event);
-    else groups.push({ key, label: formatDay(event.scheduledAt), events: [event] });
+    else groups.push({ key, label: dayLabel(key, today), when: whenOf(key, today), events: [event] });
   }
   return groups;
+}
+
+function whenOf(day: string, today: string): 'past' | 'today' | 'next' {
+  if (!today || day === today) return day === today ? 'today' : 'next';
+  return day < today ? 'past' : 'next';
+}
+
+function dayLabel(day: string, today: string): string {
+  const pretty = new Date(`${day}T12:00:00Z`).toLocaleDateString([], {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+  if (day === today) return `Today · ${pretty}`;
+  return pretty;
+}
+
+function endSentence(text: string): string {
+  return /[.!?]$/.test(text) ? text : `${text}.`;
 }
 

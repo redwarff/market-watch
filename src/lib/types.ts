@@ -283,6 +283,25 @@ export type CatalystView = Omit<Catalyst, 'tickerId' | 'briefedAt'> & {
   timing: string;
 };
 
+export type GlobalBrief = {
+  id: string;
+  title: string;
+  status: CatalystStatus;
+  date: string;
+  time: string;
+  at: string;
+  match: string;
+  source: string;
+  url: string;
+  liveUrl: string;
+  fact: string;
+  impact: CatalystImpact;
+  symbols: string[];
+  scenarios: CatalystScenario[];
+};
+
+export type GlobalBriefWrite = Omit<GlobalBrief, 'id'>;
+
 export type CompanyDateKind = 'earnings' | 'ex_dividend' | 'dividend';
 
 export type CompanyDate = {
@@ -334,6 +353,9 @@ export type MacroEvent = MacroRelease & {
   affects: string;
   topic: string | null;
   report: ReportNote | null;
+  brief: GlobalBrief | null;
+  day: string;
+  news: boolean;
 };
 
 export type AppSettings = {

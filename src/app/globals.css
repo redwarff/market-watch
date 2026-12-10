@@ -440,6 +440,25 @@ tr.drop-target td { box-shadow: inset 0 2px 0 var(--accent); }
   font-size: 0.95rem;
 }
 
+.day-today .day-label {
+  font-size: 1.2rem;
+  color: var(--text);
+}
+
+.day-today .panel {
+  box-shadow: inset 3px 0 0 var(--warn);
+}
+
+.day-next .day-label { color: var(--muted); }
+
+.day-past { margin-top: 0.35rem; }
+.day-past summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.day-past .panel { opacity: 0.86; }
+
 .event { border-top: 1px solid var(--line); }
 .event:first-child { border-top: 0; }
 

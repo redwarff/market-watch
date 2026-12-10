@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Catalyst } from '@/lib/types';
-import { canonicalUrl, parseBrief, prepareBrief, selectTickerCatalysts, selectWatchCatalysts } from './brief';
+import { canonicalUrl, pairGlobalBriefs, parseBrief, prepareBrief, selectTickerCatalysts, selectWatchCatalysts } from './brief';
 
 const today = '2026-12-09';
 
@@ -95,6 +95,37 @@ test('the watch lists upcoming news, including an undated one, and a fresh repor
   );
   assert.equal(chips[0].urgent, true);
   assert.equal(chips[1].urgent, false);
+});
+
+test('a global brief lands on the headline release, not the core print', () => {
+  assert.throws(
+    () =>
+      parseBrief({
+        items: [],
+        global: [
+          {
+            url: 'https://www.bls.gov/schedule/news_release/cpi.htm',
+            title: 'November CPI',
+            status: 'upcoming',
+            date: '2026-12-10',
+            source: 'BLS',
+            fact: 'The November CPI prints Thursday.',
+            impact: 'high',
+            scenarios: [{ result: 'Hot', pricing: 'Yields rise.' }],
+          },
+        ],
+      }),
+    /two to four/,
+  );
+  const pairs = pairGlobalBriefs(
+    [
+      { id: 'core', name: 'Core CPI', day: '2026-12-10' },
+      { id: 'cpi', name: 'CPI (Consumer Price Index)', day: '2026-12-10' },
+      { id: 'fed', name: 'FOMC Rate Decision', day: '2026-12-09' },
+    ],
+    [{ id: 'g1', date: '2026-12-10', match: 'CPI' }],
+  );
+  assert.deepEqual(pairs, [{ eventId: 'cpi', briefId: 'g1' }]);
 });
 
 test('the ticker keeps upcoming events ahead of older news', () => {

@@ -54,9 +54,52 @@ const itemSchema = z
     }
   });
 
+const globalSchema = z
+  .object({
+    url: z.string().trim().min(1, 'Each global item needs a source URL.').max(500),
+    liveUrl: z.string().trim().max(500).optional(),
+    title: z.string().trim().min(1, 'Each global item needs a title.').max(80),
+    status: z.enum(['upcoming', 'happened', 'missed']),
+    date: z.string().trim(),
+    time: z.string().trim().max(40).optional(),
+    at: z.string().trim().optional(),
+    match: z.string().trim().max(40).optional(),
+    source: z.string().trim().min(1, 'Each global item needs a publisher.').max(80),
+    fact: z.string().trim().min(1, 'Each global item needs a sourced fact.').max(800),
+    impact: z.enum(['high', 'med']),
+    symbols: z.array(z.string().trim().min(1).max(15)).max(20).optional(),
+    scenarios: z.array(scenarioSchema).max(4, 'Use at most four results.'),
+  })
+  .superRefine((item, ctx) => {
+    if (!isHttpUrl(item.url)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Source URL must be http or https.', path: ['url'] });
+    }
+    if (item.liveUrl && !isHttpUrl(item.liveUrl)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'The live results URL must be http or https.', path: ['liveUrl'] });
+    }
+    if (item.date && !isDay(item.date)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Date must be YYYY-MM-DD, or empty when there is no date.',
+        path: ['date'],
+      });
+    }
+    if (item.at && !/^([01]\d|2[0-3]):[0-5]\d$/.test(item.at)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Clock time must be HH:MM in Eastern Time, or empty.', path: ['at'] });
+    }
+    if (item.status === 'upcoming' && item.scenarios.length < 2) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `${item.title} needs two to four possible results.`,
+        path: ['scenarios'],
+      });
+    }
+  });
+
 const briefSchema = z.object({
   checked: z.array(z.string().trim().min(1).max(15)).max(100).optional(),
   items: z.array(itemSchema).max(200),
+  global: z.array(globalSchema).max(80).optional(),
 });
 
 export type BriefPayload = z.infer<typeof briefSchema>;
@@ -72,6 +115,23 @@ export type PreparedCatalyst = {
   url: string;
   fact: string;
   impact: CatalystImpact;
+  scenarios: CatalystScenario[];
+};
+
+export type PreparedGlobal = {
+  externalId: string;
+  title: string;
+  status: CatalystStatus;
+  date: string;
+  time: string;
+  at: string;
+  match: string;
+  source: string;
+  url: string;
+  liveUrl: string;
+  fact: string;
+  impact: CatalystImpact;
+  symbols: string[];
   scenarios: CatalystScenario[];
 };
 
@@ -104,6 +164,7 @@ export function prepareBrief(payload: BriefPayload, knownSymbols: Iterable<strin
   items: PreparedCatalyst[];
   briefed: string[];
   skipped: string[];
+  global: PreparedGlobal[] | null;
 } {
   const known = new Set([...knownSymbols].map((symbol) => cleanSymbol(symbol)));
   const skipped = new Set<string>();
@@ -140,7 +201,53 @@ export function prepareBrief(payload: BriefPayload, knownSymbols: Iterable<strin
     items: [...byKey.values()],
     briefed: [...briefed].sort(),
     skipped: [...skipped].sort(),
+    global: payload.global == null ? null : prepareGlobal(payload.global),
   };
+}
+
+function prepareGlobal(items: NonNullable<BriefPayload['global']>): PreparedGlobal[] {
+  const byKey = new Map<string, PreparedGlobal>();
+  for (const item of items) {
+    const externalId = canonicalUrl(item.url);
+    const symbols = [...new Set((item.symbols ?? []).map((symbol) => cleanSymbol(symbol)))];
+    byKey.set(externalId, {
+      externalId,
+      title: item.title,
+      status: item.status,
+      date: item.date,
+      time: item.time ?? '',
+      at: item.at ?? '',
+      match: item.match ?? '',
+      source: item.source,
+      url: externalId,
+      liveUrl: item.liveUrl ? canonicalUrl(item.liveUrl) : '',
+      fact: item.fact,
+      impact: item.impact,
+      symbols,
+      scenarios: item.scenarios,
+    });
+  }
+  return [...byKey.values()];
+}
+
+/** Attach a global brief to the calendar row it names. The earliest match in the name wins. */
+export function pairGlobalBriefs(
+  events: { id: string; name: string; day: string }[],
+  briefs: { id: string; date: string; match: string }[],
+): { eventId: string; briefId: string }[] {
+  const takenEvents = new Set<string>();
+  const pairs: { eventId: string; briefId: string }[] = [];
+  for (const brief of briefs) {
+    const token = brief.match.trim().toLowerCase();
+    if (!token || !brief.date) continue;
+    const hit = events
+      .filter((event) => !takenEvents.has(event.id) && event.day === brief.date && event.name.toLowerCase().includes(token))
+      .sort((a, b) => a.name.toLowerCase().indexOf(token) - b.name.toLowerCase().indexOf(token) || a.name.length - b.name.length)[0];
+    if (!hit) continue;
+    takenEvents.add(hit.id);
+    pairs.push({ eventId: hit.id, briefId: brief.id });
+  }
+  return pairs;
 }
 
 /** Upcoming events, plus happened or missed items from the last 120 days. */

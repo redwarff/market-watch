@@ -1,6 +1,6 @@
 # News brief
 
-Run this when asked to update the news brief, symbol news, or upcoming events for the watch list.
+Run this when asked to update the news brief, symbol news, upcoming events, or global and macro news.
 
 Do the steps in order. Do not invent dates, filings, cases, or price reactions. If a fact has no primary source URL, leave it out.
 
@@ -12,8 +12,9 @@ Do the steps in order. Do not invent dates, filings, cases, or price reactions. 
    - Upcoming: dated events that can reprice the stock, near or far. Include a filing deadline, a decision, a product date, or a guidance event. Skip routine appearances.
    - Skip earnings and dividends already listed in `dates`.
    - Skip recaps, "stock rises" stories, and anything whose only source is a rumor or a social post.
-3. Write `brief/news.json`. Then run `npm run brief -- ingest brief/news.json`. The server also loads that file on startup when it has changed, which is how a deploy updates production.
-4. Tell the user what was stored, symbol by symbol: what is new, what is upcoming, and the branches that matter for the price. Link the source. If a symbol had nothing new, say so.
+3. Also search for global news that can move markets: the Fed, inflation, jobs, and anything else dated and material. Recent means the last 14 days. Upcoming means a real date, near or far.
+4. Write `brief/news.json`, including a `global` array. Then run `npm run brief -- ingest brief/news.json`. The server also loads that file on startup when it has changed, which is how a deploy updates production.
+5. Tell the user what was stored. For symbols: what is new, what is upcoming, and the branches that matter for the price. For global items: the fact, the live results page, and how each outcome tends to move markets and which watch symbols feel it. Link the source. If a symbol had nothing new, say so.
 
 ## What to keep
 
@@ -69,3 +70,46 @@ This is the shape only. Do not write this example into the file.
 `status` is `upcoming`, `happened`, or `missed`.
 
 `title` is a short label, 60 characters or fewer. It is what shows on the watch row.
+
+## Global
+
+`global` is the macro brief. Omit the key only if you are not updating it. An empty array clears the global brief.
+
+Each item uses the same fact and scenario rules. `pricing` says what the outcome tends to do to rates, the dollar, and the watch-list symbols that feel it. Name those symbols in `symbols`.
+
+`match` is a short phrase from the economics-calendar name, such as `FOMC Rate` or `CPI`. When it appears in a release on the same `date`, that row uses this brief instead of the general description. Leave `match` empty to show the item as its own row. If several releases contain the phrase, the one where it appears earliest in the name wins, so `CPI` stays on the headline CPI and not on Core CPI.
+
+`at` is the Eastern clock as `HH:MM`, or empty. `time` is the label people read, such as `8:30 a.m. ET`.
+
+`url` is the source of the fact. `liveUrl` is the page that prints the number when it is released, such as the Fed statement or the BLS CPI release. Use it whenever that page exists.
+
+```json
+{
+  "global": [
+    {
+      "url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+      "liveUrl": "https://www.bls.gov/news.release/cpi.htm",
+      "title": "November CPI",
+      "status": "upcoming",
+      "date": "2026-12-10",
+      "time": "8:30 a.m. ET",
+      "at": "08:30",
+      "match": "CPI",
+      "source": "BLS",
+      "fact": "One sourced sentence.",
+      "impact": "high",
+      "symbols": ["GC=F", "BTC-USD"],
+      "scenarios": [
+        {
+          "result": "Hotter than the prior month",
+          "pricing": "Yields and the dollar usually rise. Gold and bitcoin tend to fall, and long-duration stocks on the watch list fall with them."
+        },
+        {
+          "result": "Cooler than the prior month",
+          "pricing": "Yields ease. Gold, bitcoin, and the growth names usually bounce."
+        }
+      ]
+    }
+  ]
+}
+```

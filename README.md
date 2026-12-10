@@ -50,7 +50,7 @@ npm run brief -- context
 npm run brief -- ingest brief/news.json
 ```
 
-That file is part of the repo. On startup the server copies it into the database when the contents have changed, including after a deploy. Commit and push it with the rest of the app. Upcoming items show on the watch row. The full note is on the ticker page.
+That file is part of the repo. On startup the server copies it into the database when the contents have changed, including after a deploy. Commit and push it with the rest of the app. Symbol events show on the watch row and the ticker page. Global events show on the calendar, on the matching release when there is one, with a link to the live result. Today stays open. Earlier days are collapsed.
 
 ## Alerts
 

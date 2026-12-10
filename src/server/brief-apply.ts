@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { repo } from '@/db';
-import type { CatalystWrite } from '@/lib/types';
+import type { CatalystWrite, GlobalBriefWrite } from '@/lib/types';
 import { parseBrief, prepareBrief } from '@/server/brief';
 import { etDayKey } from '@/server/time';
 
@@ -21,13 +21,15 @@ export function syncBriefFile(root = process.cwd()) {
   } else {
     repo.setSettings({ [BRIEF_SYNC_KEY]: hash });
   }
-  console.log(`[brief] stored ${result.upserted} from brief/news.json`);
+  const global = result.global == null ? '' : `, ${result.global} global`;
+  console.log(`[brief] stored ${result.upserted} from brief/news.json${global}`);
 }
 
 export type ApplyResult = {
   upserted: number;
   briefed: string[];
   skipped: string[];
+  global: number | null;
 };
 
 export function applyBrief(payload: unknown, now = Date.now()): ApplyResult {
@@ -53,13 +55,38 @@ export function applyBrief(payload: unknown, now = Date.now()): ApplyResult {
     prepared.briefed.map((symbol) => ids.get(symbol) as string),
     now,
   );
+  if (prepared.global) {
+    const globalItems: (GlobalBriefWrite & { externalId: string })[] = prepared.global.map((item) => ({
+      externalId: item.externalId,
+      title: item.title,
+      status: item.status,
+      date: item.date,
+      time: item.time,
+      at: item.at,
+      match: item.match,
+      source: item.source,
+      url: item.url,
+      liveUrl: item.liveUrl,
+      fact: item.fact,
+      impact: item.impact,
+      symbols: item.symbols,
+      scenarios: item.scenarios,
+    }));
+    repo.replaceGlobalBriefs(globalItems, now);
+  }
   const skipped = prepared.skipped.length ? ` Skipped ${prepared.skipped.join(', ')}.` : '';
+  const globalNote = prepared.global ? ` Global ${prepared.global.length}.` : '';
   repo.setCache('brief', {
     ok: prepared.skipped.length === 0,
-    detail: `Checked ${prepared.briefed.length}, stored ${items.length}.${skipped}`.trim(),
+    detail: `Checked ${prepared.briefed.length}, stored ${items.length}.${globalNote}${skipped}`.trim(),
     updatedAt: now,
   });
-  return { upserted: items.length, briefed: prepared.briefed, skipped: prepared.skipped };
+  return {
+    upserted: items.length,
+    briefed: prepared.briefed,
+    skipped: prepared.skipped,
+    global: prepared.global ? prepared.global.length : null,
+  };
 }
 
 export function buildBriefContext() {
@@ -86,6 +113,18 @@ export function buildBriefContext() {
           fact: item.fact,
           scenarios: item.scenarios,
         })),
+    })),
+    global: repo.listGlobalBriefs().map((item) => ({
+      title: item.title,
+      status: item.status,
+      date: item.date,
+      url: item.url,
+      liveUrl: item.liveUrl,
+      match: item.match,
+      impact: item.impact,
+      fact: item.fact,
+      symbols: item.symbols,
+      scenarios: item.scenarios,
     })),
   };
 }

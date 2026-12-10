@@ -13,6 +13,8 @@ import type {
   CatalystScenario,
   CatalystStatus,
   CatalystWrite,
+  GlobalBrief,
+  GlobalBriefWrite,
   CompanyDate,
   CompanyDateKind,
   ExtendedQuote,
@@ -201,6 +203,25 @@ CREATE UNIQUE INDEX IF NOT EXISTS catalysts_ticker_external ON catalysts (ticker
 
 CREATE TABLE IF NOT EXISTS catalyst_briefs (
   ticker_id TEXT PRIMARY KEY REFERENCES tickers(id) ON DELETE CASCADE,
+  briefed_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS global_briefs (
+  id TEXT PRIMARY KEY,
+  external_id TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  status TEXT NOT NULL,
+  date TEXT NOT NULL DEFAULT '',
+  time_label TEXT NOT NULL DEFAULT '',
+  at_label TEXT NOT NULL DEFAULT '',
+  match_name TEXT NOT NULL DEFAULT '',
+  source TEXT NOT NULL DEFAULT '',
+  url TEXT NOT NULL DEFAULT '',
+  live_url TEXT NOT NULL DEFAULT '',
+  fact TEXT NOT NULL DEFAULT '',
+  impact TEXT NOT NULL DEFAULT 'med',
+  symbols_json TEXT NOT NULL DEFAULT '[]',
+  scenarios_json TEXT NOT NULL DEFAULT '[]',
   briefed_at INTEGER NOT NULL
 );
 `;
@@ -499,6 +520,48 @@ function asScenarios(value: string): CatalystScenario[] {
   });
 }
 
+type GlobalBriefRow = {
+  id: string;
+  title: string;
+  status: string;
+  date: string;
+  time_label: string;
+  at_label: string;
+  match_name: string;
+  source: string;
+  url: string;
+  live_url: string;
+  fact: string;
+  impact: string;
+  symbols_json: string;
+  scenarios_json: string;
+};
+
+function mapGlobalBrief(row: GlobalBriefRow): GlobalBrief {
+  return {
+    id: row.id,
+    title: row.title,
+    status: asCatalystStatus(row.status),
+    date: row.date,
+    time: row.time_label,
+    at: row.at_label,
+    match: row.match_name,
+    source: row.source,
+    url: row.url,
+    liveUrl: row.live_url,
+    fact: row.fact,
+    impact: asCatalystImpact(row.impact),
+    symbols: asSymbols(row.symbols_json),
+    scenarios: asScenarios(row.scenarios_json),
+  };
+}
+
+function asSymbols(value: string): string[] {
+  const parsed = parseJson<unknown>(value, []);
+  if (!Array.isArray(parsed)) return [];
+  return parsed.map((item) => String(item || '').trim()).filter((item) => item.length > 0);
+}
+
 function asImpact(value: string): MacroImpact {
   if (value === 'high' || value === 'med' || value === 'low') return value;
   return 'low';
@@ -766,6 +829,41 @@ export const repo = {
     return many<{ ticker_id: string; briefed_at: number }>('SELECT ticker_id, briefed_at FROM catalyst_briefs').map(
       (row) => ({ tickerId: row.ticker_id, briefedAt: row.briefed_at }),
     );
+  },
+
+  replaceGlobalBriefs(items: (GlobalBriefWrite & { externalId: string })[], now: number) {
+    const statement = getDb().prepare(
+      `INSERT INTO global_briefs
+        (id, external_id, title, status, date, time_label, at_label, match_name, source, url, live_url, fact, impact, symbols_json, scenarios_json, briefed_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    );
+    transaction(() => {
+      run('DELETE FROM global_briefs');
+      for (const item of items) {
+        statement.run(
+          crypto.randomUUID(),
+          item.externalId,
+          item.title,
+          item.status,
+          item.date,
+          item.time,
+          item.at,
+          item.match,
+          item.source,
+          item.url,
+          item.liveUrl,
+          item.fact,
+          item.impact,
+          JSON.stringify(item.symbols),
+          JSON.stringify(item.scenarios),
+          now,
+        );
+      }
+    });
+  },
+
+  listGlobalBriefs(): GlobalBrief[] {
+    return many<GlobalBriefRow>('SELECT * FROM global_briefs ORDER BY date, at_label, title').map(mapGlobalBrief);
   },
 
   getSnapshot(tickerId: string): Snapshot | null {

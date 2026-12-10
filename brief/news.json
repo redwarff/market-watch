@@ -288,5 +288,59 @@
         }
       ]
     }
+  ],
+  "global": [
+    {
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "liveUrl": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "title": "Fed raises to 4–4.25%",
+      "status": "happened",
+      "date": "2026-12-09",
+      "time": "2:00 p.m. ET",
+      "at": "14:00",
+      "match": "FOMC Rate",
+      "source": "Federal Reserve",
+      "fact": "On December 9 the FOMC voted 12-0 to raise the federal funds target range by a quarter point, to 4 to 4-1/4 percent. The projections published with the decision put the median funds rate at 4.6 percent at the end of 2027, with PCE inflation at 3.7 percent in 2026 and 2.4 percent in 2027.",
+      "impact": "high",
+      "symbols": ["GC=F", "BTC-USD", "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOG", "META", "AMD"],
+      "scenarios": [
+        {
+          "result": "Markets take the 4.6 percent 2027 median as the path",
+          "pricing": "Yields and the dollar stay bid. Gold and bitcoin stay heavy, and the growth names on the watch list stay under pressure because their cash flows sit further out."
+        },
+        {
+          "result": "Markets fade the dots and treat this hike as the last",
+          "pricing": "Yields give back the move. Gold and bitcoin bounce, and the same growth names recover what the decision took."
+        }
+      ]
+    },
+    {
+      "url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+      "liveUrl": "https://www.bls.gov/news.release/cpi.htm",
+      "title": "November CPI",
+      "status": "upcoming",
+      "date": "2026-12-10",
+      "time": "8:30 a.m. ET",
+      "at": "08:30",
+      "match": "CPI",
+      "source": "BLS",
+      "fact": "BLS will publish the November CPI on December 10 at 8:30 a.m. Eastern. The release page still shows October, when the index rose 0.4 percent and the core index rose 0.3 percent. November is not out yet.",
+      "impact": "high",
+      "symbols": ["GC=F", "BTC-USD", "NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOG", "META", "AMD"],
+      "scenarios": [
+        {
+          "result": "Hotter than October's 0.4 percent, and the core is hot too",
+          "pricing": "Yields and the dollar extend the Fed-day move. Gold and bitcoin stay offered, and the growth names usually fall."
+        },
+        {
+          "result": "Cooler than October, especially the core",
+          "pricing": "The market can price fewer 2027 hikes than the new dots. Yields ease, gold and bitcoin bounce, and the growth names recover."
+        },
+        {
+          "result": "The headline is hot only because of energy",
+          "pricing": "The first jump often fades. Rates care more about the core than the gasoline line, so a tame core can undo a hot headline within the session."
+        }
+      ]
+    }
   ]
 }
