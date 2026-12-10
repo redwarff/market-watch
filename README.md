@@ -43,7 +43,7 @@ Finnhub's free plan covers live US quotes for up to 50 symbols. This app expects
 
 ## News brief
 
-Ask in chat to run the news brief. The steps are in `prompts/news-brief.md`. It reads the watch list, searches for what changed since the last run and for dated events ahead, and writes `brief/news.json`.
+Say "news brief" in chat. That is the code word for this process. The steps are in `prompts/news-brief.md`. It reads the watch list, searches for what changed since the last run and for dated events ahead, and writes `brief/news.json`.
 
 ```powershell
 npm run brief -- context

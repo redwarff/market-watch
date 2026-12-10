@@ -17,35 +17,35 @@
     {
       "symbol": "NVDA",
       "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm",
-      "title": "10-Q due today",
+      "title": "10-Q filed, controls weak",
       "kind": "filing",
-      "status": "upcoming",
+      "status": "happened",
       "date": "2026-12-09",
       "source": "SEC",
-      "fact": "On December 4 Nvidia filed a notice that it could not file the 10-Q for the quarter ended October 25 on time. The notice cites an ongoing board investigation, material weaknesses in internal control, and an export-control review, and says the report will be filed within the five-calendar-day extension. That window ends today.",
+      "fact": "On December 9 the SEC accepted Nvidia's Form 10-Q for the quarter ended October 25. Revenue in the filing is $115.8 billion. Nvidia said disclosure controls were not effective because of material weaknesses, that those weaknesses did not misstate that quarter or previously issued statements, and that the board investigation is ongoing. It also said the prior conclusion that internal control was effective as of January 25, 2026 should no longer be relied on.",
       "impact": "high",
       "scenarios": [
         {
-          "result": "Files today and leaves the reported quarter unchanged",
-          "pricing": "Usually a relief bid, because the late-filing risk comes off. The tape then goes back to the export-control investigation."
+          "result": "The quarter stands and the investigation finds no restatement or export violation",
+          "pricing": "The late-filing risk is gone. The stock usually gives back the deadline scare, then trades the open investigation and the control weaknesses."
         },
         {
-          "result": "Files today but adds a new control or export disclosure",
-          "pricing": "The quarter can stand and the stock still derate, because buyers wait to see whether the investigation changes earnings, China sales, or the buyback."
+          "result": "The investigation or a later filing finds a misstatement or an export violation",
+          "pricing": "That is the reprice. A restatement or an export finding puts the quarter, China sales, and the buyback in question together."
         },
         {
-          "result": "Misses today",
-          "pricing": "Nvidia would be late on a quarterly report after the only extension. That kind of miss often gaps the stock down until a new filing date is set, and it can block a shelf registration that requires timely reports."
+          "result": "The board says the review is finished and the controls can be relied on again",
+          "pricing": "The filing overhang comes off. Buyers go back to the data-center outlook instead of the control disclosure."
         }
       ],
       "links": [
         {
-          "label": "Financial reports",
-          "url": "https://investor.nvidia.com/financial-info/financial-reports/"
+          "label": "Filed 10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
         },
         {
-          "label": "EDGAR 10-Q",
-          "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810&type=10-Q&owner=include&count=10"
+          "label": "Financial reports",
+          "url": "https://investor.nvidia.com/financial-info/financial-reports/"
         }
       ]
     },
@@ -388,7 +388,7 @@
         },
         {
           "result": "The quarter is fine but the call adds a new export or control issue",
-          "pricing": "A beat can still derate the stock, because buyers wait on China sales and the delayed 10-Q."
+          "pricing": "A beat can still derate the stock, because buyers wait on China sales and the control weaknesses in the 10-Q."
         }
       ]
     },
@@ -489,6 +489,77 @@
           "pricing": "That is the derating. A weaker cloud print puts the multiple in question even if total revenue holds."
         }
       ]
+    },
+    {
+      "symbol": "NVDA",
+      "url": "https://docs.house.gov/Committee/Calendar/ByEvent.aspx?EventID=119632",
+      "title": "Closed House intel hearing",
+      "kind": "legal",
+      "status": "upcoming",
+      "date": "2026-12-10",
+      "source": "U.S. House",
+      "fact": "The House Permanent Select Committee on Intelligence lists a closed hearing, Foreign CI Threats to Advanced U.S. Technology Companies, for December 10 at 2:00 p.m. Eastern. Jensen Huang, Nvidia's president and chief executive, is the listed witness.",
+      "impact": "high",
+      "scenarios": [
+        {
+          "result": "The hearing ends with no public account of a new finding",
+          "pricing": "A closed session usually gives the tape nothing new to trade. The stock goes back to the 10-Q and the open investigation."
+        },
+        {
+          "result": "Members say the testimony conflicts with the 10-Q or with the general counsel",
+          "pricing": "That can reopen the export and control story the same day. The stock often gaps when the public account and the filing disagree."
+        },
+        {
+          "result": "The committee sets a public follow-up or a document demand",
+          "pricing": "The overhang lasts past the session. Buyers wait on the next hearing instead of treating today as the end of it."
+        }
+      ]
+    },
+    {
+      "symbol": "META",
+      "url": "https://curia.europa.eu/site/jcms/d2_5158/en/press-releases",
+      "title": "EU document demands stand",
+      "kind": "legal",
+      "status": "happened",
+      "date": "2026-12-10",
+      "source": "Court of Justice",
+      "fact": "On December 10 the Court of Justice said it confirmed the legality of the European Commission's requests for information to Meta in two Facebook investigations, one on Marketplace and one on data. The cases are C-496/23 P and C-497/23 P.",
+      "impact": "med",
+      "scenarios": [
+        {
+          "result": "Meta produces the files and the investigations stay as they are",
+          "pricing": "A loss on document demands is usually a legal headline, not a rerate. The stock goes back to advertising and the next results."
+        },
+        {
+          "result": "The files support a new penalty or a remedy on Marketplace or data use",
+          "pricing": "That is the branch that can pressure the shares. A fresh remedy on how Meta uses data or runs Marketplace matters more than the court costs."
+        }
+      ]
+    },
+    {
+      "symbol": "META",
+      "url": "https://www.gov.uk/government/news/cma-launches-investigation-into-meta-preventing-rival-ai-agents-being-used-via-whatsapp",
+      "title": "UK probe of WhatsApp AI agents",
+      "kind": "regulatory",
+      "status": "happened",
+      "date": "2026-12-09",
+      "source": "CMA",
+      "fact": "On December 9 the UK Competition and Markets Authority opened an investigation into whether Meta abused a dominant position by keeping rival AI assistants and agents off WhatsApp while making Meta AI and Muse available. The CMA said it is minded to impose interim measures and has not decided that the law was broken.",
+      "impact": "med",
+      "scenarios": [
+        {
+          "result": "The CMA imposes interim measures that restore rival agents on WhatsApp",
+          "pricing": "A forced opening of that channel is a product constraint. The stock usually prices it as a regulatory cost, not a breakup."
+        },
+        {
+          "result": "The CMA drops the case or decides not to impose interim measures",
+          "pricing": "The overhang lifts, and the shares tend to retrace the headline."
+        },
+        {
+          "result": "The CMA later finds an abuse and orders a lasting change",
+          "pricing": "That is the branch that can keep pressure on the shares after the first reaction, because it reaches how Meta ships its own agent."
+        }
+      ]
     }
   ],
   "global": [
@@ -542,16 +613,16 @@
       ]
     },
     {
-      "url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+      "url": "https://www.bls.gov/news.release/cpi.nr0.htm",
       "liveUrl": "https://www.bls.gov/news.release/cpi.htm",
       "title": "November CPI",
-      "status": "upcoming",
+      "status": "happened",
       "date": "2026-12-10",
       "time": "8:30 a.m. ET",
       "at": "08:30",
       "match": "CPI",
       "source": "BLS",
-      "fact": "BLS will publish the November CPI on December 10 at 8:30 a.m. Eastern. The release page still shows October, when the index rose 0.4 percent and the core index rose 0.3 percent. November is not out yet.",
+      "fact": "On December 10 BLS said the consumer price index fell 0.1 percent in November, after rising 0.4 percent in October. The index less food and energy rose 0.2 percent on the month and 2.9 percent over the year. The all-items index rose 3.7 percent over the year. Gasoline fell 8.6 percent and was the largest contributor to the monthly decline.",
       "impact": "high",
       "symbols": [
         "GC=F",
@@ -567,16 +638,16 @@
       ],
       "scenarios": [
         {
-          "result": "Hotter than October's 0.4 percent, and the core is hot too",
-          "pricing": "Yields and the dollar extend the Fed-day move. Gold and bitcoin stay offered, and the growth names usually fall."
+          "result": "Markets treat the gasoline drop as a reason to fade the 4.6 percent 2027 dots",
+          "pricing": "Yields and the dollar ease. Gold and bitcoin bounce, and the growth names recover what the Fed decision took."
         },
         {
-          "result": "Cooler than October, especially the core",
-          "pricing": "The market can price fewer 2027 hikes than the new dots. Yields ease, gold and bitcoin bounce, and the growth names recover."
+          "result": "Markets look through gasoline to the 2.9 percent core and the 3.7 percent year rate",
+          "pricing": "The dots stay the path. Yields and the dollar stay bid, and gold, bitcoin, and the growth names stay heavy."
         },
         {
-          "result": "The headline is hot only because of energy",
-          "pricing": "The first jump often fades. Rates care more about the core than the gasoline line, so a tame core can undo a hot headline within the session."
+          "result": "The first move fades because the year rate was already the debate",
+          "pricing": "Little is left to reprice after the first hour. Gold, bitcoin, and the growth names go back to the Fed path."
         }
       ],
       "links": [
@@ -825,7 +896,7 @@
       "at": "08:30",
       "match": "CPI",
       "source": "BLS",
-      "fact": "BLS lists the December CPI for January 13, 2027, at 8:30 a.m. Eastern. It is not out. November is a separate release on December 10. Until that page updates, the latest print it shows is October, up 0.4 percent with the core up 0.3 percent.",
+      "fact": "BLS lists the December CPI for January 13, 2027, at 8:30 a.m. Eastern. It is not out. November, released December 10, fell 0.1 percent on the month. The core index rose 0.2 percent on the month and 2.9 percent over the year, and the all-items index rose 3.7 percent over the year.",
       "impact": "high",
       "symbols": [
         "GC=F",
@@ -841,16 +912,61 @@
       ],
       "scenarios": [
         {
-          "result": "Hotter than the prior month, and the core is hot too",
+          "result": "Hotter than November's 0.1 percent decline, and the core is hot too",
           "pricing": "Yields and the dollar usually rise. Gold and bitcoin fall, and the growth names fall with them."
         },
         {
-          "result": "Cooler than the prior month, especially the core",
+          "result": "Cooler than November, especially the core",
           "pricing": "The market can price fewer 2027 hikes than the December dots. Yields ease, and gold, bitcoin, and the growth names bounce."
         },
         {
           "result": "The headline is hot only because of energy",
           "pricing": "The first jump often fades. A tame core matters more for rates than the gasoline line."
+        }
+      ],
+      "links": [
+        {
+          "label": "FedWatch",
+          "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool"
+        }
+      ]
+    },
+    {
+      "url": "https://www.bls.gov/schedule/news_release/ppi.htm",
+      "liveUrl": "https://www.bls.gov/news.release/ppi.htm",
+      "title": "December PPI",
+      "status": "upcoming",
+      "date": "2027-01-14",
+      "time": "8:30 a.m. ET",
+      "at": "08:30",
+      "match": "PPI",
+      "source": "BLS",
+      "fact": "BLS lists the December producer price index for January 14, 2027, at 8:30 a.m. Eastern. It is not out. November is a separate release on December 15. In October, the last published month, final demand rose 0.3 percent and was up 6.5 percent over the year.",
+      "impact": "high",
+      "symbols": [
+        "GC=F",
+        "BTC-USD",
+        "NVDA",
+        "TSLA",
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "GOOG",
+        "META",
+        "AMD"
+      ],
+      "scenarios": [
+        {
+          "result": "Hotter than the November print, including the index less food, energy, and trade",
+          "pricing": "Pipeline prices feed the next CPI and PCE prints. Yields and the dollar usually firm, and gold, bitcoin, and the growth names stay heavy."
+        },
+        {
+          "result": "Cooler than November, especially the index less food, energy, and trade",
+          "pricing": "The market can treat the Fed's 4.6 percent 2027 median as too high. Yields ease, and gold, bitcoin, and the growth names bounce."
+        },
+        {
+          "result": "The headline is hot only because of goods, while services cool",
+          "pricing": "The first move often fades. Rates care more about the broader index than one goods line, so a tame services print can undo a hot headline."
         }
       ],
       "links": [

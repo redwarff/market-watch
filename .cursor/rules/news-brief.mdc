@@ -1,0 +1,10 @@
+---
+description: Run the app news brief when the user says news brief
+alwaysApply: true
+---
+
+# News brief
+
+"News brief" is the code word for this app's watch-list brief, not a general news roundup.
+
+When the user says news brief, update the news brief, symbol news, upcoming events, or global or macro news, follow `prompts/news-brief.md` from the start. Read that file before searching or writing. Do not summarize world headlines instead.

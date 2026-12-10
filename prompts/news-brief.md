@@ -1,6 +1,6 @@
 # News brief
 
-Run this when asked to update the news brief, symbol news, upcoming events, or global and macro news.
+"News brief" is the code word. Run this when the user says that, or asks to update the news brief, symbol news, upcoming events, or global and macro news. This is the watch-list brief for the app. It is not a general news roundup.
 
 Do the steps in order. Do not invent dates, filings, cases, or price reactions. If a fact has no primary source URL, leave it out.
 
