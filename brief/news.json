@@ -1,18 +1,18 @@
 {
   "session": {
-    "date": "2026-12-10",
-    "read": "Stocks are repricing a higher rate path and the Nvidia investigation together. Wednesday's hike left the median funds rate at 4.6 percent at the end of 2027, and Thursday's CPI fell 0.1 percent only because gasoline dropped 8.6 percent. The year rate is still 3.7 percent and the core is 2.9 percent. Nvidia's 10-Q says disclosure controls were not effective and the board investigation is open, and the chief executive is listed for a closed House hearing at 2:00 p.m. Eastern. A tame core on the December 15 PPI, or a hearing that adds no public finding, is what would knock this read over.",
+    "date": "2026-12-16",
+    "read": "November wholesale prices fell 0.1 percent because goods and gasoline dropped, while the index less food, energy, and trade rose 0.4 percent and final demand is still up 5.7 percent on the year. Retail sales were unchanged, a monthly move that includes zero, and the December dots still put the funds rate at 4.6 percent at the end of 2027. Nvidia's hearing produced no committee finding, though the company said it will keep ownership of systems it supplies to regional cloud providers. A cooler core in the December 23 PCE is what would knock this read over.",
     "paths": [
       {
-        "result": "The market keeps a January hike and the hearing adds nothing public",
-        "pricing": "Yields and the dollar stay bid. Gold, bitcoin, and the growth names stay heavy. Nvidia trades the open investigation rather than a new headline."
+        "result": "The market keeps the 4.6 percent 2027 path after the firm wholesale core",
+        "pricing": "Yields and the dollar stay bid. Gold, bitcoin, and the growth names stay heavy. Nvidia trades the open investigation and the ownership plan. Amazon trades a flat retail month."
       },
       {
-        "result": "Hike odds ease after the gasoline drop and the hearing stays quiet",
-        "pricing": "Yields give back. Gold, bitcoin, and the growth names bounce. Nvidia can bounce with them if the 10-Q is treated as already known."
+        "result": "The December 23 PCE core cools and hike odds ease",
+        "pricing": "Yields and the dollar give back. Gold, bitcoin, and the growth names bounce. Nvidia can bounce with them if the hearing is treated as already known."
       },
       {
-        "result": "The hearing produces a public account that conflicts with the 10-Q",
+        "result": "A follow-up ties Nvidia to an export violation, or the ownership plan is read as a hit to sales",
         "pricing": "Nvidia gaps, and AMD tends to follow. The rest of the watch list still trades the rate path."
       }
     ]
@@ -413,15 +413,19 @@
     {
       "symbol": "ABVX",
       "url": "https://ir.abivax.com/events/event-details/q3-2026-financial-results/",
-      "title": "Q3 results Dec 14",
+      "title": "Q3 results, NDA this year",
       "kind": "guidance",
-      "status": "upcoming",
+      "status": "happened",
       "date": "2026-12-14",
       "match": "Earnings",
       "source": "Abivax",
-      "fact": "Abivax lists Q3 2026 financial results for December 14, 2026.",
+      "fact": "On December 14 Abivax reported results for the nine months ended September 30. Cash, cash equivalents and short-term investments were €1,037.7 million, which the company said gives a runway into the fourth quarter of 2029. The net loss was €236.2 million. Abivax said it still plans to submit the obefazimod ulcerative-colitis application by the end of 2026.",
       "impact": "high",
       "links": [
+        {
+          "label": "Dec 14 release",
+          "url": "https://ir.abivax.com/news-releases/news-release-details/abivax-presents-business-updates-and-q3-2026-financial-results/"
+        },
         {
           "label": "Calendar",
           "url": "https://ir.abivax.com/financial-information/financial-calendar/"
@@ -429,16 +433,41 @@
       ],
       "scenarios": [
         {
-          "result": "The call keeps the obefazimod filing in late December",
-          "pricing": "The stock often holds the run into a filing the company has already promised. Cash on the release still has to look like enough to get there."
+          "result": "The application is filed by the end of 2026",
+          "pricing": "The cash question from this release is answered. A clean filing is the step that starts the review, and the stock often rises on the filing and then waits on acceptance."
         },
         {
-          "result": "The call pushes the filing past December",
-          "pricing": "A slip of the date management has repeated is taken as an execution miss. The shares usually drop until a new day is set."
+          "result": "December ends with no filing",
+          "pricing": "A slip of the date the company repeated on this release is taken as an execution miss. The shares usually drop until a new day is set."
         },
         {
-          "result": "The quarter shows a financing need",
-          "pricing": "A raise into the filing can matter as much as the date. New shares dilute the move that a clean filing would have given."
+          "result": "The FDA refuses to file or later rejects the application",
+          "pricing": "That is the outcome that can cut the valuation hard, because obefazimod is the lead asset. A refuse-to-file is often sharper than a review that runs and then fails."
+        }
+      ]
+    },
+    {
+      "symbol": "ABVX",
+      "url": "https://ir.abivax.com/news-releases/news-release-details/abivax-presents-business-updates-and-q3-2026-financial-results/",
+      "title": "Crohn's data mid-2027",
+      "kind": "product",
+      "status": "upcoming",
+      "date": "",
+      "source": "Abivax",
+      "fact": "On December 14 Abivax said it expects topline results from the Phase 2b ENHANCE-CD induction trial of obefazimod in Crohn's disease in mid-2027. It did not give a calendar day.",
+      "impact": "high",
+      "scenarios": [
+        {
+          "result": "The trial hits the efficacy bar the company has set",
+          "pricing": "A second indication that works supports the obefazimod story beyond ulcerative colitis. The stock often rerates on the readout and then waits on the design of a later trial."
+        },
+        {
+          "result": "The trial misses",
+          "pricing": "The lead filing can still stand, but a failed Crohn's study takes the second use off the table. The shares usually drop and then trade the ulcerative-colitis review alone."
+        },
+        {
+          "result": "The readout slips past mid-2027",
+          "pricing": "A delay is taken as an execution miss. The stock tends to drift until a new window is set, while the ulcerative-colitis filing remains the nearer event."
         }
       ]
     },
@@ -511,25 +540,56 @@
     {
       "symbol": "NVDA",
       "url": "https://docs.house.gov/Committee/Calendar/ByEvent.aspx?EventID=119632",
-      "title": "Closed House intel hearing",
+      "title": "House hearing held",
       "kind": "legal",
-      "status": "upcoming",
+      "status": "happened",
       "date": "2026-12-10",
       "source": "U.S. House",
-      "fact": "The House Permanent Select Committee on Intelligence lists a closed hearing, Foreign CI Threats to Advanced U.S. Technology Companies, for December 10 at 2:00 p.m. Eastern. Jensen Huang, Nvidia's president and chief executive, is the listed witness.",
+      "fact": "The House Permanent Select Committee on Intelligence listed a closed hearing, Foreign CI Threats to Advanced U.S. Technology Companies, for December 10 at 2:00 p.m. Eastern. Jensen Huang, Nvidia's president and chief executive, was the listed witness. The committee page publishes no finding from the session.",
       "impact": "high",
       "scenarios": [
         {
-          "result": "The hearing ends with no public account of a new finding",
-          "pricing": "A closed session usually gives the tape nothing new to trade. The stock goes back to the 10-Q and the open investigation."
+          "result": "The committee adds nothing beyond the remarks Nvidia already shared",
+          "pricing": "The stock goes back to the 10-Q and the open investigation. A closed session with no committee paper usually does not reprice the shares on its own."
         },
         {
-          "result": "Members say the testimony conflicts with the 10-Q or with the general counsel",
-          "pricing": "That can reopen the export and control story the same day. The stock often gaps when the public account and the filing disagree."
+          "result": "Members publish an account that conflicts with the 10-Q",
+          "pricing": "The stock often gaps when the public account and the filing disagree. That is the branch that reopens the export and control story."
         },
         {
           "result": "The committee sets a public follow-up or a document demand",
-          "pricing": "The overhang lasts past the session. Buyers wait on the next hearing instead of treating today as the end of it."
+          "pricing": "The overhang lasts. Buyers wait on the next hearing instead of treating December 10 as the end of it."
+        }
+      ]
+    },
+    {
+      "symbol": "NVDA",
+      "url": "https://www.npr.org/2026/12/10/nx-s1-6070743/nvidia-jensen-huang-house-intelligence-hearing",
+      "title": "Huang: retain system ownership",
+      "kind": "regulatory",
+      "status": "happened",
+      "date": "2026-12-10",
+      "source": "NPR",
+      "fact": "NPR reported that Jensen Huang attended a two-and-a-half-hour closed House Intelligence hearing on December 10. In prepared remarks Nvidia shared, he said the company will supply complete systems to regional cloud providers and retain ownership for their useful life, so a provider cannot resell systems it does not own. The committee's top Democrat, Jim Himes, called the matter a counterintelligence catastrophe, and members said questions were still unanswered. The committee posted no finding.",
+      "impact": "high",
+      "links": [
+        {
+          "label": "Hearing listing",
+          "url": "https://docs.house.gov/Committee/Calendar/ByEvent.aspx?EventID=119632"
+        }
+      ],
+      "scenarios": [
+        {
+          "result": "The ownership plan is the response, and no charge names Nvidia",
+          "pricing": "The stock usually treats that as a compliance cost. A shift from selling those systems to owning them can change how the sales are booked, which is the part that can linger after the headline."
+        },
+        {
+          "result": "A later charge or filing ties Nvidia to an export violation",
+          "pricing": "That is the reprice. It puts China sales, the control weaknesses in the 10-Q, and the buyback in question together."
+        },
+        {
+          "result": "The committee sets a public follow-up",
+          "pricing": "The overhang lasts. Buyers wait on the next session instead of treating December 10 as the end of it."
         }
       ]
     },
@@ -557,25 +617,35 @@
     {
       "symbol": "META",
       "url": "https://www.gov.uk/government/news/cma-launches-investigation-into-meta-preventing-rival-ai-agents-being-used-via-whatsapp",
-      "title": "UK probe of WhatsApp AI agents",
+      "title": "CMA orders WhatsApp access",
       "kind": "regulatory",
       "status": "happened",
-      "date": "2026-12-09",
+      "date": "2026-12-14",
       "source": "CMA",
-      "fact": "On December 9 the UK Competition and Markets Authority opened an investigation into whether Meta abused a dominant position by keeping rival AI assistants and agents off WhatsApp while making Meta AI and Muse available. The CMA said it is minded to impose interim measures and has not decided that the law was broken.",
+      "fact": "On December 9 the CMA opened an investigation into whether Meta abused a dominant position by keeping rival AI assistants and agents off WhatsApp while making Meta AI and Muse available. On December 14 it directed Meta to let those rivals message users with UK numbers on terms, including fees, no less favourable than those on the WhatsApp Business Platform on December 8, and to change its terms within five working days. The CMA has not decided that the law was broken.",
       "impact": "med",
+      "links": [
+        {
+          "label": "Directions",
+          "url": "https://assets.publishing.service.gov.uk/media/6b202bde78006c37f8f0c960/directions_made_under_section_35_of_the_CA98.pdf"
+        },
+        {
+          "label": "Case page",
+          "url": "https://www.gov.uk/cma-cases/suspected-abuse-of-a-dominant-position-by-meta-in-relation-to-its-treatment-of-third-party-ai-assistants-and-agents-on-its-whatsapp-platform-in-the-uk"
+        }
+      ],
       "scenarios": [
         {
-          "result": "The CMA imposes interim measures that restore rival agents on WhatsApp",
-          "pricing": "A forced opening of that channel is a product constraint. The stock usually prices it as a regulatory cost, not a breakup."
+          "result": "Meta makes the term change and the case ends without a finding of abuse",
+          "pricing": "A temporary opening of that channel is a regulatory cost. Once the order is in, the shares usually go back to advertising unless a final remedy follows."
         },
         {
-          "result": "The CMA drops the case or decides not to impose interim measures",
-          "pricing": "The overhang lifts, and the shares tend to retrace the headline."
+          "result": "The CMA finds an abuse and orders a lasting change",
+          "pricing": "That is the branch that can keep pressure on the shares, because it reaches how Meta ships its own agent on WhatsApp."
         },
         {
-          "result": "The CMA later finds an abuse and orders a lasting change",
-          "pricing": "That is the branch that can keep pressure on the shares after the first reaction, because it reaches how Meta ships its own agent."
+          "result": "Meta misses the five-day change, or the CMA says the terms were circumvented",
+          "pricing": "A fight over compliance extends the headline. The stock tends to stay heavy until the CMA says the directions are being met or are withdrawn."
         }
       ]
     }
@@ -676,16 +746,16 @@
       ]
     },
     {
-      "url": "https://www.bls.gov/news.release/ppi.htm",
+      "url": "https://www.bls.gov/news.release/archives/ppi_12152026.htm",
       "liveUrl": "https://www.bls.gov/news.release/ppi.htm",
       "title": "November PPI",
-      "status": "upcoming",
+      "status": "happened",
       "date": "2026-12-15",
       "time": "8:30 a.m. ET",
       "at": "08:30",
       "match": "PPI",
       "source": "BLS",
-      "fact": "BLS will publish the November producer price index on December 15 at 8:30 a.m. Eastern. October final demand rose 0.3 percent, and the index less foods, energy, and trade services rose 0.5 percent. Final demand was up 6.5 percent over the year, the largest 12-month rise since November 2022.",
+      "fact": "On December 15 BLS said the producer price index for final demand fell 0.1 percent in November. Final demand goods fell 1.4 percent, and more than 80 percent of that drop was gasoline, which fell 15.6 percent. Services rose 0.5 percent. The index less foods, energy, and trade services rose 0.4 percent, the same as in October, and was up 4.9 percent over the year. Final demand was up 5.7 percent over the year.",
       "impact": "high",
       "symbols": [
         "GC=F",
@@ -701,16 +771,16 @@
       ],
       "scenarios": [
         {
-          "result": "Hotter than October's 0.3 percent, and the index less food, energy, and trade is hot too",
-          "pricing": "Pipeline prices feed the next CPI and PCE prints. Yields and the dollar usually firm, and gold, bitcoin, and the growth names stay heavy."
+          "result": "Markets look through gasoline to the 0.4 percent broader index and the 5.7 percent year rate",
+          "pricing": "The dots stay the path. Yields and the dollar stay bid, and gold, bitcoin, and the growth names stay heavy."
         },
         {
-          "result": "Cooler than October, especially the index less food, energy, and trade",
-          "pricing": "The market can treat the Fed's 4.6 percent 2027 median as too high. Yields ease, and gold, bitcoin, and the growth names bounce."
+          "result": "Markets treat the 0.1 percent decline as a reason to fade the 4.6 percent 2027 dots",
+          "pricing": "Yields and the dollar ease. Gold and bitcoin bounce, and the growth names recover what the Fed decision took."
         },
         {
-          "result": "The headline is hot only because of goods, while services cool",
-          "pricing": "The first move often fades. Rates care more about the broader index than one goods line, so a tame services print can undo a hot headline."
+          "result": "The first move fades because the split matches the shape of CPI",
+          "pricing": "Little is left to reprice. Gold, bitcoin, and the growth names go back to the Fed path and wait on the December 23 PCE."
         }
       ],
       "links": [
@@ -721,16 +791,16 @@
       ]
     },
     {
-      "url": "https://www.census.gov/retail/marts/www/marts_current.pdf",
+      "url": "https://www.census.gov/retail/sales.html",
       "liveUrl": "https://www.census.gov/retail/sales.html",
       "title": "November retail sales",
-      "status": "upcoming",
+      "status": "happened",
       "date": "2026-12-16",
       "time": "8:30 a.m. ET",
       "at": "08:30",
       "match": "Retail Sales",
       "source": "Census Bureau",
-      "fact": "The Census Bureau will publish advance retail sales for November on December 16 at 8:30 a.m. Eastern. October sales were $748.2 billion, up 0.2 percent from September. That monthly change was inside a range that includes zero. Sales were up 6.8 percent from October 2025.",
+      "fact": "On December 16 the Census Bureau said November retail and food services sales were $748.7 billion, virtually unchanged from October. The 90 percent confidence interval on that monthly change includes zero. Sales were up 6.2 percent from November 2025. October's change was revised from up 0.2 percent to up 0.3 percent.",
       "impact": "high",
       "symbols": [
         "AMZN",
@@ -746,16 +816,16 @@
       ],
       "scenarios": [
         {
-          "result": "A clear rise, unlike October's 0.2 percent that included zero",
-          "pricing": "Spending holds up after the rate hike. Yields can firm, and the consumer names, especially Amazon, usually catch a bid. A hot print also keeps pressure on gold and bitcoin."
+          "result": "Markets treat the unchanged month as a stall after the hike",
+          "pricing": "Yields ease. Amazon and the other consumer names slip, and gold can catch a bid if the stall looks like weaker demand."
         },
         {
-          "result": "Sales fall from October",
-          "pricing": "The growth scare usually wins the morning. Yields ease, Amazon and the other consumer names fall, and gold can catch a bid if the drop looks broad."
+          "result": "Markets look through the month to the 6.2 percent year rate",
+          "pricing": "Spending still looks firm. Yields can stay bid, Amazon holds up, and gold and bitcoin stay heavy with the rate path."
         },
         {
-          "result": "The gain is only autos or gasoline",
-          "pricing": "The headline bounce often fades once the core retail lines are flat. Amazon and the ad-driven names care more about those lines than the pump price."
+          "result": "The first move fades because the monthly change includes zero",
+          "pricing": "Little is left to reprice after the first hour. The consumer names go back to the Fed path."
         }
       ],
       "links": [
@@ -959,7 +1029,7 @@
       "at": "08:30",
       "match": "PPI",
       "source": "BLS",
-      "fact": "BLS lists the December producer price index for January 14, 2027, at 8:30 a.m. Eastern. It is not out. November is a separate release on December 15. In October, the last published month, final demand rose 0.3 percent and was up 6.5 percent over the year.",
+      "fact": "BLS lists the December producer price index for January 14, 2027, at 8:30 a.m. Eastern. It is not out. In November, final demand fell 0.1 percent and was up 5.7 percent over the year. The index less foods, energy, and trade services rose 0.4 percent on the month and 4.9 percent over the year.",
       "impact": "high",
       "symbols": [
         "GC=F",
@@ -985,6 +1055,96 @@
         {
           "result": "The headline is hot only because of goods, while services cool",
           "pricing": "The first move often fades. Rates care more about the broader index than one goods line, so a tame services print can undo a hot headline."
+        }
+      ],
+      "links": [
+        {
+          "label": "FedWatch",
+          "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool"
+        }
+      ]
+    },
+    {
+      "url": "https://www.census.gov/retail/release_schedule.html",
+      "liveUrl": "https://www.census.gov/retail/sales.html",
+      "title": "December retail sales",
+      "status": "upcoming",
+      "date": "2027-01-15",
+      "time": "8:30 a.m. ET",
+      "at": "08:30",
+      "match": "Retail Sales",
+      "source": "Census Bureau",
+      "fact": "The Census Bureau lists the December advance retail sales report for January 15, 2027, at 8:30 a.m. Eastern. It is not out. November sales, released December 16, were $748.7 billion, virtually unchanged from October. That monthly change was inside a range that includes zero. Sales were up 6.2 percent from a year earlier.",
+      "impact": "high",
+      "symbols": [
+        "AMZN",
+        "AAPL",
+        "TSLA",
+        "GOOG",
+        "META",
+        "NVDA",
+        "MSFT",
+        "AMD",
+        "GC=F",
+        "BTC-USD"
+      ],
+      "scenarios": [
+        {
+          "result": "A clear rise from November's unchanged print",
+          "pricing": "Spending reaccelerates. Yields can firm, and Amazon and the other consumer names usually catch a bid. A hot print also keeps pressure on gold and bitcoin."
+        },
+        {
+          "result": "Sales fall from November",
+          "pricing": "The growth scare usually wins the morning. Yields ease, Amazon and the other consumer names fall, and gold can catch a bid if the drop looks broad."
+        },
+        {
+          "result": "The gain is only gasoline or autos",
+          "pricing": "The headline bounce often fades. Amazon and the ad-driven names care more about the other store lines than the pump price."
+        }
+      ],
+      "links": [
+        {
+          "label": "FedWatch",
+          "url": "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool"
+        }
+      ]
+    },
+    {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "liveUrl": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "title": "January FOMC meeting",
+      "status": "upcoming",
+      "date": "2027-01-27",
+      "time": "2:00 p.m. ET",
+      "at": "14:00",
+      "match": "FOMC Rate",
+      "source": "Federal Reserve",
+      "fact": "The Fed's calendar lists the next meeting for January 26–27, 2027. No statement is posted. On December 9 the committee raised the target range to 4 to 4-1/4 percent, and the median funds rate at the end of 2027 is 4.6 percent. The calendar marks projections meetings with an asterisk, and January is not one of them.",
+      "impact": "high",
+      "symbols": [
+        "GC=F",
+        "BTC-USD",
+        "NVDA",
+        "TSLA",
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "GOOG",
+        "META",
+        "AMD"
+      ],
+      "scenarios": [
+        {
+          "result": "Another quarter-point hike",
+          "pricing": "Yields and the dollar extend. Gold and bitcoin fall, and the growth names fall with them."
+        },
+        {
+          "result": "A hold that keeps the 4.6 percent 2027 median as the path",
+          "pricing": "The first relief often fades. Yields stay near where they were, and gold, bitcoin, and the growth names keep trading the December dots."
+        },
+        {
+          "result": "A hold that says the committee can wait",
+          "pricing": "Yields and the dollar ease. Gold, bitcoin, and the growth names bounce, because the next hike looks less automatic."
         }
       ],
       "links": [
